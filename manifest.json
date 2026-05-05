@@ -1,0 +1,11 @@
+{
+  "name": "Fit Tracker AI",
+  "short_name": "FitAI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "description": "Трекер похудения с ИИ-оценкой еды по фото, штрих-кодом, БЖУ, водой и тренировками",
+  "icons": []
+}

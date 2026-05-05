@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Fit Tracker AI Cloudflare Direct Upload</title>
+  <style>
+    :root{
+      --bg:#07111f;--card:#101827;--card2:#0b1322;--text:#e5e7eb;--muted:#9ca3af;
+      --line:#263248;--green:#22c55e;--blue:#38bdf8;--red:#ef4444;--orange:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#07111f,#111827);color:var(--text)}
+    header{position:sticky;top:0;z-index:20;padding:16px;background:rgba(7,17,31,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    main{max-width:1180px;margin:0 auto;padding:14px}
+    h1{margin:0;font-size:23px}.sub{font-size:13px;color:var(--muted);margin-top:4px}
+    h2{font-size:20px;margin:0 0 12px} h3{margin:14px 0 8px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+    @media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:20px}}
+    .card{background:rgba(16,24,39,.95);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+    .metric{font-size:27px;font-weight:900;margin:4px 0}.label,.small{color:var(--muted);font-size:13px}.small{line-height:1.45}
+    input,select,textarea,button{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#07111f;color:var(--text);font-size:15px}
+    textarea{min-height:72px;resize:vertical}
+    button{border:0;background:linear-gradient(135deg,var(--green),#16a34a);color:#05220f;font-weight:900;cursor:pointer}
+    button.secondary{background:#172033;color:var(--text);border:1px solid var(--line)}
+    button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:white}
+    button.blue{background:linear-gradient(135deg,var(--blue),#0284c7);color:#03131f}
+    .tabs{display:flex;gap:8px;overflow:auto;margin:14px 0;padding-bottom:2px}
+    .tab{white-space:nowrap;padding:10px 12px;border-radius:999px;background:#172033;border:1px solid var(--line);cursor:pointer;color:var(--muted);user-select:none}
+    .tab.active{background:var(--green);color:#05220f;font-weight:900}
+    .section{display:none}.section.active{display:block}
+    .progress{height:12px;border-radius:999px;background:#07111f;border:1px solid var(--line);overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));width:0%}
+    .checks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.check{display:flex;align-items:center;gap:8px;background:#07111f;border:1px solid var(--line);border-radius:12px;padding:10px}.check input{width:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:700}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#07111f;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--orange)}
+    .water-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+    .cup{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:#07111f;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:26px;transition:.15s}
+    .cup.on{background:linear-gradient(135deg,#0284c7,#38bdf8);transform:translateY(-1px);box-shadow:0 8px 18px rgba(56,189,248,.18)}
+    .food-list{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:14px}.food-item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px;border-bottom:1px solid var(--line);cursor:pointer}.food-item:hover{background:#172033}
+    .meal-card{background:#07111f;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+    .workout-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.workout-grid{grid-template-columns:1fr}}
+    .wcard{background:#07111f;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .tag{font-size:12px;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:inline-block;margin:2px}
+    img.preview{max-width:100%;border-radius:14px;border:1px solid var(--line);margin-top:8px}
+    canvas{width:100%;height:260px;background:#07111f;border:1px solid var(--line);border-radius:14px}
+  
+    #errorBox{display:none;margin:12px 0;padding:12px;border:1px solid #ef4444;border-radius:14px;background:#2a1111;color:#fecaca;white-space:pre-wrap;font-size:13px}
+  
+.workout-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:760px){.workout-toolbar{grid-template-columns:1fr}}
+.whead{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.wicon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 48px}
+.wmeta{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+.wtopline{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.level-switch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.level-btn{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:#07111f;color:var(--text);font-size:13px;cursor:pointer}
+.level-btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.exercise-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.exercise-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:#07111f;border-radius:12px;padding:10px}
+.exercise-row input{width:auto;margin-top:2px}
+.exercise-row.done{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.45)}
+.exercise-row small{display:block;color:var(--muted);margin-top:3px}
+.work-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:760px){.work-actions{grid-template-columns:1fr}}
+.chart-note{font-size:12px;color:var(--muted);margin-top:8px}
+.chart-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+
+body{background:
+  radial-gradient(1200px 500px at 10% -5%, rgba(56,189,248,.18), transparent 55%),
+  radial-gradient(900px 400px at 90% 0%, rgba(34,197,94,.13), transparent 52%),
+  linear-gradient(180deg,#07111f,#111827)}
+header{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card{position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:auto auto 100% -20px;width:120px;height:120px;background:radial-gradient(circle, rgba(56,189,248,.08), transparent 70%);pointer-events:none}
+.hero{display:grid;grid-template-columns:1.3fr .9fr;gap:14px;margin-bottom:14px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-main{padding:18px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(34,197,94,.12));border:1px solid rgba(56,189,248,.18)}
+.hero-main h2{font-size:26px;margin:0 0 10px}
+.hero-main p{margin:0 0 12px;color:var(--muted);line-height:1.55}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap}
+.hero-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.hero-stat .mini{padding:14px;border-radius:16px;background:linear-gradient(180deg,#0a1527,#101827);border:1px solid var(--line)}
+.mini .t{font-size:12px;color:var(--muted)}
+.mini .v{font-size:20px;font-weight:900;margin-top:4px}
+.macro-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(max-width:520px){.macro-grid{grid-template-columns:1fr}}
+.macro-card{padding:12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#0a1527,#101827)}
+.macro-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.macro-name{font-weight:800}
+.macro-val{font-size:18px;font-weight:900}
+.macro-kcal{box-shadow:inset 0 0 0 1px rgba(56,189,248,.15)}
+.macro-protein{box-shadow:inset 0 0 0 1px rgba(34,197,94,.15)}
+.macro-fat{box-shadow:inset 0 0 0 1px rgba(245,158,11,.15)}
+.macro-carb{box-shadow:inset 0 0 0 1px rgba(168,85,247,.18)}
+.macro-water{box-shadow:inset 0 0 0 1px rgba(14,165,233,.18)}
+.food-item{border-bottom:1px solid var(--line);transition:.15s}
+.food-item:hover{background:linear-gradient(90deg,rgba(56,189,248,.08),transparent)}
+.meal-card{background:linear-gradient(180deg,#081220,#101827)}
+.meal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.meal-macros{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.meal-chip{font-size:12px;padding:4px 8px;border-radius:999px;background:#0b1322;border:1px solid var(--line);color:#cbd5e1}
+.tip-box{margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(34,197,94,.1),rgba(56,189,248,.1));border:1px solid rgba(56,189,248,.18)}
+.tip-box .title{font-weight:900;margin-bottom:6px}
+.settings-note{margin-top:10px;padding:10px 12px;border-radius:14px;background:#0a1527;border:1px dashed var(--line)}
+.table-wrap{overflow:auto}
+.history-fat,.history-carb{white-space:nowrap}
+
+
+.premium-glow{box-shadow:0 18px 50px rgba(56,189,248,.12), inset 0 0 0 1px rgba(255,255,255,.03)}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:760px){.quick-grid{grid-template-columns:1fr}}
+.quick-btn{background:linear-gradient(135deg,#172033,#0b1322);border:1px solid var(--line);color:var(--text);text-align:left}
+.quick-btn b{display:block;margin-bottom:4px}
+.favorite-star{width:auto;padding:7px 10px;border-radius:999px;background:#172033;color:#fbbf24;border:1px solid var(--line)}
+.favorite-star.on{background:#fbbf24;color:#111827}
+.food-item{align-items:center}
+.food-actions{display:flex;gap:6px;align-items:center}
+.template-card{background:linear-gradient(180deg,#081220,#101827);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.template-card h4{margin:0 0 6px}
+.template-items{font-size:12px;color:var(--muted);line-height:1.45}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+@media(max-width:900px){.analytics-grid{grid-template-columns:1fr}}
+.analytics-card{padding:12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#0a1527,#101827)}
+.analytics-card .big{font-size:24px;font-weight:900;margin-top:3px}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{padding:6px 9px;border-radius:999px;background:#0b1322;border:1px solid var(--line);font-size:12px;color:#cbd5e1}
+.badge.good{border-color:rgba(34,197,94,.45);color:#86efac}
+.badge.warn{border-color:rgba(245,158,11,.45);color:#fcd34d}
+.measure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.measure-grid{grid-template-columns:1fr}}
+.measure-card{background:linear-gradient(180deg,#081220,#101827);border:1px solid var(--line);border-radius:14px;padding:12px}
+.lock-note{font-size:12px;color:#cbd5e1;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);padding:10px;border-radius:14px;margin-top:10px}
+
+
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:760px){.editor-grid{grid-template-columns:1fr}}
+.editor-card{padding:12px;border-radius:16px;background:linear-gradient(180deg,#081220,#101827);border:1px solid var(--line);margin-top:10px}
+.exercise-editor{min-height:130px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.level-pill{background:#0b1322;border:1px solid var(--line);border-radius:999px;padding:5px 8px;font-size:12px;color:#cbd5e1}
+.duration-badge{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(34,197,94,.14));border-color:rgba(56,189,248,.35)}
+.workout-note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:8px}
+.program-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(max-width:900px){.program-grid{grid-template-columns:1fr}}
+.program-card{background:#07111f;border:1px solid var(--line);border-radius:14px;padding:10px}
+.program-card b{display:block;margin-bottom:4px}
+
+
+.ai-box{margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(168,85,247,.12),rgba(56,189,248,.10));border:1px solid rgba(168,85,247,.25)}
+.ai-preview{max-width:100%;border-radius:14px;border:1px solid var(--line);margin-top:8px;display:none}
+.ai-result{margin-top:10px;padding:10px;border-radius:14px;background:#07111f;border:1px solid var(--line);white-space:pre-wrap}
+.ai-food-table{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px}
+.ai-food-table th,.ai-food-table td{border-bottom:1px solid var(--line);padding:7px;text-align:left}
+.ai-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:760px){.ai-action-grid{grid-template-columns:1fr}}
+
+
+.barcode-photo-box{margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(56,189,248,.10),rgba(34,197,94,.08));border:1px solid rgba(56,189,248,.22)}
+.barcode-preview{max-width:100%;border-radius:14px;border:1px solid var(--line);margin-top:8px;display:none}
+
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07111f">
+</head>
+<body>
+<header>
+  <h1>Fit Tracker AI Cloudflare Direct Upload</h1>
+  <div class="sub">Cloudflare AI: трекер + штрих-код + ИИ-оценка еды по фото через OpenAI, большая база еды, редактируемые тренировки 3 уровней, БЖУ, вода, замеры, аналитика и штрих-код.</div>
+</header>
+<main>
+  <div id="errorBox"></div>
+  <div class="hero">
+    <div class="card hero-main">
+      <h2>Твой удобный фитнес‑трекер</h2>
+      <p>Теперь сайт стал визуальнее и удобнее: еда показывает полное БЖУ, сводка по макросам видна за день, а тренировки и прогресс оформлены понятнее.</p>
+      <div class="hero-badges">
+        <span class="pill">БЖУ + калории</span>
+        <span class="pill">Вода</span>
+        <span class="pill">Гантели и баскетбол</span>
+        <span class="pill">Графики</span>
+        <span class="pill">Импорт / экспорт</span>
+      </div>
+      <div class="tip-box"><div class="title">Умная подсказка дня</div><div id="smartHint" class="small">Добавь еду и отметки дня — здесь появится персональная подсказка.</div></div>
+    </div>
+    <div class="hero-stat">
+      <div class="mini"><div class="t">Калории сегодня</div><div class="v" id="heroKcal">0</div></div>
+      <div class="mini"><div class="t">Белок сегодня</div><div class="v" id="heroProtein">0 г</div></div>
+      <div class="mini"><div class="t">Жиры сегодня</div><div class="v" id="heroFat">0 г</div></div>
+      <div class="mini"><div class="t">Углеводы сегодня</div><div class="v" id="heroCarbs">0 г</div></div>
+    </div>
+  </div>
+  <div class="card"><b>iPhone:</b> открой через HTTPS-ссылку в Safari, затем Поделиться → На экран «Домой». Для камеры нужен HTTPS. Если камера не работает — вводи штрих-код вручную.</div>
+  <div class="grid">
+    <div class="card premium-glow"><div class="label">Текущий вес</div><div class="metric" id="currentWeight">—</div><div class="small">Последняя запись</div></div>
+    <div class="card premium-glow"><div class="label">Сброшено</div><div class="metric ok" id="lostWeight">—</div><div class="small">От стартового веса</div></div>
+    <div class="card premium-glow"><div class="label">До цели</div><div class="metric" id="toGoal">—</div><div class="small">До 70 кг или твоей цели</div></div>
+    <div class="card premium-glow"><div class="label">Выполнение 7 дней</div><div class="metric" id="weekScore">—</div><div class="progress"><div class="bar" id="weekBar"></div></div></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="analytics-card"><div class="label">Стрик</div><div class="big" id="streakDays">0 дней</div><div class="small">дней подряд с сохранённой записью</div></div>
+    <div class="analytics-card"><div class="label">Средний вес 7 дней</div><div class="big" id="avgWeight7">—</div><div class="small">помогает не паниковать из-за скачков воды</div></div>
+    <div class="analytics-card"><div class="label">Темп недели</div><div class="big" id="weekPace">—</div><div class="small">сравнение с прошлой неделей</div></div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="today">Сегодня</button>
+    <button type="button" class="tab" data-tab="food">Еда</button>
+    <button type="button" class="tab" data-tab="water">Вода</button>
+    <button type="button" class="tab" data-tab="workouts">Тренировки</button>
+    <button type="button" class="tab" data-tab="measurements">Замеры</button>
+    <button type="button" class="tab" data-tab="charts">Графики</button>
+    <button type="button" class="tab" data-tab="history">История</button>
+    <button type="button" class="tab" data-tab="settings">Настройки</button>
+  </div>
+
+  <section id="today" class="section active">
+    <div class="row">
+      <div class="card">
+        <h2>Отметка дня</h2>
+        <div class="row">
+          <label>Дата <input id="date" type="date"></label>
+          <label>Вес, кг <input id="weight" type="number" step="0.1"></label>
+        </div>
+        <div class="row">
+          <label>Шаги <input id="steps" type="number"></label>
+          <label>Сон, часов <input id="sleep" type="number" step="0.1"></label>
+        </div>
+        <label>Тренировка
+          <select id="workout"></select>
+        </label>
+        <div class="checks">
+          <label class="check"><input id="doneWorkout" type="checkbox"> Тренировка сделана</label>
+          <label class="check"><input id="doneFood" type="checkbox"> Питание по плану</label>
+          <label class="check"><input id="doneSteps" type="checkbox"> Шаги выполнены</label>
+          <label class="check"><input id="noSugar" type="checkbox"> Без сладких напитков</label>
+        </div>
+        <label style="display:block;margin-top:12px">Комментарий
+          <textarea id="note"></textarea>
+        </label>
+        <div class="row" style="margin-top:12px">
+          <button type="button" id="saveDayBtn">Завершить / сохранить день</button>
+          <button type="button" class="secondary" id="planBtn">План дня</button>
+        </div>
+        <p class="small" id="saveStatus"></p>
+      </div>
+      <div class="card">
+        <h2>Итоги сегодня</h2>
+        <div class="macro-grid">
+          <div class="macro-card macro-kcal"><div class="macro-top"><div class="macro-name">Калории</div><div class="pill">цель</div></div><div class="macro-val"><span id="todayCalories">0</span> / <span id="goalCaloriesText">2100</span> ккал</div><div class="progress"><div class="bar" id="calBar"></div></div></div>
+          <div class="macro-card macro-protein"><div class="macro-top"><div class="macro-name">Белок</div><div class="pill">Б</div></div><div class="macro-val"><span id="todayProtein">0</span> / <span id="goalProteinText">160</span> г</div><div class="progress"><div class="bar" id="proteinBar"></div></div></div>
+          <div class="macro-card macro-fat"><div class="macro-top"><div class="macro-name">Жиры</div><div class="pill">Ж</div></div><div class="macro-val"><span id="todayFat">0</span> / <span id="goalFatText">70</span> г</div><div class="progress"><div class="bar" id="fatBar"></div></div></div>
+          <div class="macro-card macro-carb"><div class="macro-top"><div class="macro-name">Углеводы</div><div class="pill">У</div></div><div class="macro-val"><span id="todayCarbs">0</span> / <span id="goalCarbsText">200</span> г</div><div class="progress"><div class="bar" id="carbsBar"></div></div></div>
+          <div class="macro-card macro-water" style="grid-column:1 / -1"><div class="macro-top"><div class="macro-name">Вода</div><div class="pill">литры</div></div><div class="macro-val"><span id="todayWater">0</span> / <span id="goalWaterText">2.5</span> л</div><div class="progress"><div class="bar" id="waterBar"></div></div></div>
+        </div>
+        <p style="margin-top:12px"><span class="pill">План</span></p>
+        <div id="todayPlan" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="food" class="section">
+    <div class="row">
+      <div class="card">
+        <h2>Добавить еду</h2>
+        <div class="row">
+          <label>Приём пищи
+            <select id="mealType"><option>Завтрак</option><option>Обед</option><option>Перекус</option><option>Ужин</option><option>Другое</option></select>
+          </label>
+          <label>Поиск продукта <input id="foodSearch" placeholder="курица, рис, творог..."></label>
+        </div>
+        <div class="food-list" id="foodResults"></div>
+        <h3>Быстрое добавление</h3>
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" id="copyYesterdayBtn"><b>Повторить вчерашнюю еду</b><span class="small">скопировать все приёмы пищи с прошлого дня</span></button>
+          <button type="button" class="quick-btn" id="saveTemplateBtn"><b>Сохранить день как шаблон</b><span class="small">если меню получилось удачным</span></button>
+        </div>
+        <h3>Избранные продукты</h3>
+        <div id="favoriteFoods" class="small"></div>
+        <h3>Шаблоны еды</h3>
+        <div id="mealTemplates"></div>
+        <div class="ai-box">
+          <h3>ИИ-оценка еды по фото</h3>
+          <p class="small">Сфотографируй тарелку. ИИ примерно определит блюда, граммы, калории и БЖУ. После результата можно добавить в дневник.</p>
+          <input id="aiFoodPhoto" type="file" accept="image/*" capture="environment">
+          <img id="aiFoodPreview" class="ai-preview">
+          <div class="ai-action-grid">
+            <button type="button" class="blue" id="analyzeFoodBtn">Оценить калории по фото</button>
+            <button type="button" class="secondary" id="addAiResultBtn">Добавить результат в дневник</button>
+          </div>
+          <div id="aiFoodStatus" class="small" style="margin-top:8px"></div>
+          <div id="aiFoodResult" class="ai-result" style="display:none"></div>
+        </div>
+        <h3>Или добавить вручную</h3>
+        <div class="row">
+          <input id="customName" placeholder="Название">
+          <input id="customGrams" type="number" placeholder="Граммы">
+        </div>
+        <div class="row">
+          <input id="customKcal100" type="number" placeholder="Ккал на 100 г">
+          <input id="customProtein100" type="number" placeholder="Белок на 100 г">
+        </div>
+        <div class="row">
+          <input id="customFat100" type="number" placeholder="Жиры на 100 г">
+          <input id="customCarbs100" type="number" placeholder="Углеводы на 100 г">
+        </div>
+        <button type="button" style="margin-top:10px" id="addCustomFoodBtn">Добавить вручную</button>
+        <p class="small">Для продуктов из базы БЖУ показывается полностью. Если у части товаров нет точных данных, сайт делает разумную оценку по категории продукта — этого достаточно для ежедневного контроля.</p>
+
+        <h3>Сканер штрих-кода / QR товара</h3>
+        <p class="small">На iPhone камера работает только если открыть приложение как настоящий сайт по HTTPS. Для локального файла используй ручной ввод кода или фото.</p>
+        <div class="row">
+          <input id="barcodeInput" placeholder="Введи штрих-код вручную">
+          <button type="button" class="blue" id="lookupBarcodeBtn">Найти по коду</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="secondary" id="startScanBtn">Открыть камеру</button>
+          <button type="button" class="secondary" id="stopScanBtn">Закрыть камеру</button>
+        </div>
+        <video id="barcodeVideo" playsinline muted style="display:none;width:100%;border-radius:14px;border:1px solid var(--line);margin-top:8px;background:#000"></video>
+        <canvas id="barcodeCanvas" width="640" height="360" style="display:none"></canvas>
+        <div id="barcodeStatus" class="small" style="margin-top:8px"></div>
+        <div class="barcode-photo-box">
+          <h3>Штрих-код по фото</h3>
+          <p class="small">Если видеосканер не работает на iPhone, сфотографируй штрих-код. ИИ попробует прочитать цифры и сразу найти товар.</p>
+          <input id="barcodePhoto" type="file" accept="image/*" capture="environment">
+          <img id="barcodePhotoPreview" class="barcode-preview">
+          <button type="button" class="blue" id="readBarcodePhotoBtn" style="margin-top:8px">Распознать штрих-код по фото</button>
+          <div id="barcodePhotoStatus" class="small" style="margin-top:8px"></div>
+        </div>
+
+        <div class="ai-box">
+        <h3>ИИ-оценка еды по фото</h3>
+        <p class="small">Сделай фото тарелки или выбери фото из галереи. ИИ примерно оценит продукты, граммы, калории и БЖУ.</p>
+        <input id="aiFoodPhoto" type="file" accept="image/*" capture="environment">
+        <img id="aiFoodPreview" class="ai-preview">
+        <div class="ai-action-grid">
+          <button type="button" class="blue" id="analyzeFoodBtn">Оценить калории по фото</button>
+          <button type="button" class="secondary" id="addAiResultBtn">Добавить результат в дневник</button>
+        </div>
+        <div id="aiFoodStatus" class="small" style="margin-top:8px"></div>
+        <div id="aiFoodResult" class="ai-result" style="display:none"></div>
+      </div>
+      </div>
+      <div class="card">
+        <h2>Еда за день</h2>
+        <div id="mealsList"></div>
+        <button type="button" class="secondary" id="clearMealsBtn">Очистить еду за день</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="water" class="section">
+    <div class="row">
+      <div class="card">
+        <h2>Вода — кликай по стаканам</h2>
+        <p class="small">1 стакан = 250 мл. Повторный клик по заполненному диапазону меняет количество.</p>
+        <div class="water-grid" id="waterCups"></div>
+        <div class="row">
+          <button type="button" class="blue" id="addWaterBtn">+ 250 мл</button>
+          <button type="button" class="secondary" id="removeWaterBtn">− 250 мл</button>
+        </div>
+        <button type="button" class="secondary" style="margin-top:10px" id="resetWaterBtn">Сбросить воду сегодня</button>
+      </div>
+      <div class="card">
+        <h2>Водный прогресс</h2>
+        <div class="metric" id="waterBig">0 л</div>
+        <div class="progress"><div class="bar" id="waterBigBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workouts" class="section">
+    <div class="card">
+      <h2>Тренировки Premium</h2>
+      <p class="small">Три уровня: Новичок 15–20 минут, Средний 25–35 минут, Высокий 40–55 минут. Любую тренировку можно поставить на сегодня, отметить упражнения галочками или отредактировать под себя.</p>
+      <div class="row">
+        <select id="workoutFilter">
+          <option value="Все">Все</option><option value="Гантели">Гантели</option><option value="Баскетбол">Баскетбол</option><option value="Силовая">Силовая</option><option value="Кардио">Кардио</option><option value="Пресс">Пресс</option><option value="Лёгкая">Лёгкая</option>
+        </select>
+        <input id="workoutSearch" placeholder="поиск: гантели, баскетбол, ноги, пресс...">
+      </div>
+      <div class="workout-toolbar">
+        <label>Уровень по умолчанию
+          <select id="workoutLevelFilter">
+            <option value="Новичок">Новичок 15–20 мин</option>
+            <option value="Средний">Средний 25–35 мин</option>
+            <option value="Высокий">Высокий 40–55 мин</option>
+          </select>
+        </label>
+        <div class="small">Высокий уровень — полноценная тренировка 40–55 минут. Если тяжело, начни со среднего или новичка.</div>
+      </div>
+      <div class="program-grid">
+        <div class="program-card"><b>План недели</b><span class="small">Пн: гантели всё тело · Ср: верх · Пт: ноги · Сб: баскетбол/кардио</span></div>
+        <div class="program-card"><b>Правило прогресса</b><span class="small">Когда все галочки закрыты легко — добавь вес, подход или повторения.</span></div>
+        <div class="program-card"><b>Техника</b><span class="small">Кнопка “Видеоурок” открывает поиск по технике упражнения.</span></div>
+      </div>
+    </div>
+    <div class="card editor-card">
+      <h2>Редактор тренировки</h2>
+      <p class="small">Выбери тренировку, измени упражнения по уровням и сохрани. Каждое упражнение — с новой строки.</p>
+      <div class="editor-grid">
+        <label>Тренировка <select id="editWorkoutSelect"></select></label>
+        <label>Название <input id="editWorkoutTitle" placeholder="Название тренировки"></label>
+        <label>Тип <select id="editWorkoutType"><option>Гантели</option><option>Баскетбол</option><option>Силовая</option><option>Кардио</option><option>Пресс</option><option>Лёгкая</option></select></label>
+        <label>Иконка <input id="editWorkoutIcon" placeholder="🏋️"></label>
+        <label style="grid-column:1 / -1">Описание <input id="editWorkoutDesc" placeholder="Короткое описание"></label>
+        <label>Новичок 15–20 мин <textarea id="editBeginner" class="exercise-editor"></textarea></label>
+        <label>Средний 25–35 мин <textarea id="editMedium" class="exercise-editor"></textarea></label>
+        <label style="grid-column:1 / -1">Высокий 40–55 мин <textarea id="editAdvanced" class="exercise-editor"></textarea></label>
+      </div>
+      <div class="work-actions">
+        <button type="button" id="saveWorkoutEditBtn">Сохранить изменения</button>
+        <button type="button" class="secondary" id="newWorkoutBtn">Создать новую</button>
+      </div>
+      <p class="small">Редактирование сохраняется локально и попадает в экспорт данных.</p>
+    </div>
+    <div class="workout-grid" id="workoutLibrary" style="margin-top:12px"></div>
+  </section>
+
+  <section id="charts" class="section">
+    <div class="row">
+      <div class="card"><h2>Вес</h2><canvas id="weightChart" width="800" height="280"></canvas><div class="chart-note">Теперь на графиках есть числовая шкала, подписи дат и последнее значение.</div></div>
+      <div class="card"><h2>Калории</h2><canvas id="calChart" width="800" height="280"></canvas><div class="chart-note">Смотри динамику по дням и последнюю точку.</div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="card"><h2>Белок и вода</h2><canvas id="proteinWaterChart" width="800" height="280"></canvas><div class="chart-legend"><span><span class="legend-dot" style="background:#38bdf8"></span>Белок</span><span><span class="legend-dot" style="background:#22c55e"></span>Вода ×50</span></div></div>
+      <div class="card"><h2>Выполнение</h2><canvas id="scoreChart" width="800" height="280"></canvas><div class="chart-note">Процент выполнения привычек по дням.</div></div>
+      <div class="card"><h2>Талия</h2><canvas id="waistChart" width="800" height="280"></canvas><div class="chart-note">Талия — один из лучших показателей жиросжигания.</div></div>
+    </div>
+  </section>
+
+  <section id="history" class="section">
+    <div class="card">
+      <h2>История</h2>
+      <div style="overflow:auto"><div class="table-wrap"><table id="historyTable"></table></div></div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="secondary" id="exportBtn">Экспорт данных</button>
+        <button type="button" class="secondary" id="importBtn">Импорт данных</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+        <button type="button" class="danger" id="resetAllBtn">Очистить всё</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="section">
+    <div class="card">
+      <h2>Настройки</h2>
+      <div class="row"><label>Стартовый вес <input id="startWeight" type="number" step="0.1"></label><label>Целевой вес <input id="goalWeight" type="number" step="0.1"></label></div>
+      <div class="row"><label>Цель калорий <input id="goalCalories" type="number"></label><label>Цель белка, г <input id="goalProtein" type="number"></label></div>
+      <div class="row"><label>Цель жиров, г <input id="goalFat" type="number"></label><label>Цель углеводов, г <input id="goalCarbs" type="number"></label></div>
+      <div class="row"><label>Цель шагов <input id="goalSteps" type="number"></label><label>Цель воды, л <input id="goalWater" type="number" step="0.1"></label></div>
+      <div class="settings-note small">Совет: для похудения удобно держать высокий белок, умеренные жиры и контролируемые углеводы. Эти цели теперь можно менять прямо в настройках.</div>
+      <button type="button" style="margin-top:12px" id="saveSettingsBtn">Сохранить настройки</button>
+      <hr style="border-color:var(--line);border-style:solid;border-width:1px 0 0;margin:16px 0">
+      <h3>Напоминания</h3>
+      <p class="small">Надёжнее всего — добавить напоминание в календарь iPhone. Встроенные уведомления сайта работают только когда сайт открыт и браузер разрешает уведомления.</p>
+      <div class="row">
+        <label>Время напоминания <input id="reminderTime" type="time" value="21:00"></label>
+        <button type="button" class="secondary" id="downloadReminderBtn">Скачать напоминание .ics</button>
+      </div>
+      <button type="button" class="secondary" style="margin-top:8px" id="enableNotifyBtn">Включить уведомления сайта</button>
+      <p class="small" id="notifyStatus"></p>
+      <p class="small">Данные хранятся локально в браузере. Для синхронизации и ИИ по фото нужен сервер.</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/@zxing/browser@latest/umd/index.min.js"></script>
+<script>
+(function(){
+'use strict';
+window.addEventListener('error', function(e){
+  var box = document.getElementById('errorBox');
+  if(box){
+    box.style.display = 'block';
+    box.textContent = 'Ошибка JavaScript: ' + e.message + '\nСтрока: ' + e.lineno;
+  }
+});
+window.addEventListener('unhandledrejection', function(e){
+  var box = document.getElementById('errorBox');
+  if(box){
+    box.style.display = 'block';
+    box.textContent = 'Ошибка Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason);
+  }
+});
+
+function el(id){ return document.getElementById(id); }
+function val(id){
+  var node = el(id);
+  return node ? node.value : '';
+}
+function setText(id, txt){
+  var node = el(id);
+  if(node) node.textContent = txt;
+}
+function setVal(id, v){
+  var node = el(id);
+  if(node) node.value = v;
+}
+function setWidth(id, pct){
+  var node = el(id);
+  if(node) node.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+}
+function on(id, event, handler){
+  var node = el(id);
+  if(node) node.addEventListener(event, handler);
+}
+function num(v){ var x = parseFloat(v); return isNaN(x) ? null : x; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function round1(v){ return Math.round((v || 0) * 10) / 10; }
+function macroLine(x){ return 'Б ' + round1(x.p || 0) + ' • Ж ' + round1(x.f || 0) + ' • У ' + round1(x.c || 0); }
+function clamp0(v){ return Math.max(0, v || 0); }
+function inferFoodMacros(item){
+  var name = (item.name || '').toLowerCase();
+  var kcal = Number(item.kcal || 0);
+  var p = Number(item.p || 0);
+  var f = item.f != null ? Number(item.f) : null;
+  var c = item.c != null ? Number(item.c) : null;
+  function fill(fat, carb){
+    if(f == null) f = fat;
+    if(c == null) c = carb;
+  }
+  if(/масло|майонез|песто/.test(name)) fill(82, 2);
+  else if(/орех|семеч|арахис|фисташ|миндал|кешью|фундук/.test(name)) fill(50, 18);
+  else if(/чипс|сухарик|попкорн|вафл|печенье|торт|шоколад|круассан|пончик|маффин|эклер|батончик|зефир|мармелад|чак-чак/.test(name)) fill(20, 55);
+  else if(/кола|сок|компот|морс|квас|чай сладкий|изотоник|энергетик/.test(name)) fill(0, Math.max(0, (kcal - p*4)/4));
+  else if(/рис|греч|овсян|пшено|перлов|булгур|кускус|киноа|манка|макарон|лапша|хлеб|лаваш|сухари|хлебц|мука|каша|мюсли|гранола|хлопья|подушечки|тортилья|булочка|багет|чиабатта/.test(name)) fill(3, Math.max(0, (kcal - p*4 - 3*9)/4));
+  else if(/фасоль|нут|чечев|горох|хумус/.test(name)) fill(3, Math.max(0, (kcal - p*4 - 3*9)/4));
+  else if(/банан|яблок|груш|апельсин|мандарин|грейпфрут|лимон|киви|виноград|персик|нектарин|абрикос|слива|хурма|ананас|манго|арбуз|дыня|клубник|малин|черник|голубик|смородин|вишн|черешн|финик|кураг|изюм|чернослив|пюре фруктовое/.test(name)) fill(0.3, Math.max(0, (kcal - p*4 - 0.3*9)/4));
+  else if(/огур|помид|перец|кабач|баклаж|лук|чеснок|редис|салат|шпинат|укроп|петруш|гриб|брокколи|капуст|морковь|св[её]кл|картоф|батат|овощ|томат|кимчи/.test(name)) fill(0.5, Math.max(0, (kcal - p*4 - 0.5*9)/4));
+  else if(/молоко|кефир|айран|ряженка|йогурт|творог|сыр|сметан|сливки|скир|простокваш|сырок|десерт|творож/.test(name)) fill(Math.max(1, Math.min(20, (kcal - p*4)/9 * 0.55)), Math.max(0, (kcal - p*4 - Math.max(1, Math.min(20, (kcal - p*4)/9 * 0.55))*9)/4));
+  else if(/кур|индей|говядин|телятин|свинин|баран|печень|сердце|язык|ветчин|колбас|сосиск|лосос|семг|форел|тун|треск|минтай|хек|судак|карп|скумбр|сельд|сардин|кревет|кальмар|мид|краб|икра|яйц|котлет|шашлык|курица гриль|ростбиф|буженин|р[её]бра|фрикадельк|колбаски/.test(name)) fill(Math.max(1, Math.min(35, (kcal - p*4)/9)), 0);
+  else fill(Math.max(0, (kcal - p*4) > 200 ? 10 : 3), Math.max(0, (kcal - p*4 - ((kcal - p*4) > 200 ? 10 : 3)*9)/4));
+  f = round1(clamp0(f));
+  c = round1(clamp0(c));
+  if(kcal && p==0 && f==0 && c==0) c = round1(kcal/4);
+  return {name:item.name, kcal:Math.round(kcal), p:round1(p), f:f, c:c, barcode:item.barcode};
+}
+function normalizeFood(item){ return inferFoodMacros(item || {}); }
+
+function safeJSON(key, fallback){
+  try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+  catch(e){ return fallback; }
+}
+
+var defaultSettings = {startWeight:100, goalWeight:70, goalCalories:2100, goalProtein:160, goalFat:70, goalCarbs:200, goalSteps:8000, goalWater:2.5};
+var settings = safeJSON('fitProV2Settings', defaultSettings);
+var entries = safeJSON('fitProV2Entries', []);
+var meals = safeJSON('fitProV2Meals', {});
+var water = safeJSON('fitProV2Water', {});
+var userProducts = safeJSON('fitProV2UserProducts', []).map(normalizeFood);
+var workoutChecks = safeJSON('fitProV2WorkoutChecks', {});
+var workoutLevels = safeJSON('fitProV2WorkoutLevels', {});
+var favoriteFoods = safeJSON('fitProV2FavoriteFoods', []);
+var customMealTemplates = safeJSON('fitProV2MealTemplates', []);
+var measurements = safeJSON('fitProV2Measurements', []);
+var customWorkouts = safeJSON('fitProV2CustomWorkouts', []);
+
+var foods = [{"name":"Куриная грудка сырая","kcal":110,"p":23},{"name":"Куриная грудка готовая","kcal":165,"p":31},{"name":"Куриное бедро без кожи готовое","kcal":209,"p":26},{"name":"Куриное бедро с кожей готовое","kcal":245,"p":24},{"name":"Куриная голень готовая","kcal":180,"p":27},{"name":"Куриные крылья готовые","kcal":290,"p":24},{"name":"Индейка филе сырое","kcal":105,"p":22},{"name":"Индейка готовая","kcal":135,"p":29},{"name":"Говядина нежирная готовая","kcal":190,"p":29},{"name":"Говядина фарш 10%","kcal":217,"p":26},{"name":"Говядина фарш 20%","kcal":254,"p":25},{"name":"Телятина готовая","kcal":172,"p":30},{"name":"Свинина постная готовая","kcal":242,"p":27},{"name":"Свинина шея","kcal":343,"p":17},{"name":"Свинина карбонад","kcal":220,"p":28},{"name":"Баранина готовая","kcal":294,"p":25},{"name":"Печень говяжья","kcal":135,"p":20},{"name":"Печень куриная","kcal":167,"p":24},{"name":"Сердце говяжье","kcal":165,"p":28},{"name":"Язык говяжий","kcal":224,"p":16},{"name":"Ветчина","kcal":145,"p":21},{"name":"Колбаса варёная","kcal":257,"p":13},{"name":"Колбаса копчёная","kcal":450,"p":20},{"name":"Сосиски","kcal":300,"p":12},{"name":"Лосось","kcal":208,"p":20},{"name":"Семга","kcal":220,"p":21},{"name":"Форель","kcal":190,"p":20},{"name":"Тунец свежий","kcal":132,"p":28},{"name":"Тунец консервированный в воде","kcal":116,"p":26},{"name":"Тунец консервированный в масле","kcal":198,"p":29},{"name":"Треска","kcal":82,"p":18},{"name":"Минтай","kcal":72,"p":16},{"name":"Хек","kcal":86,"p":17},{"name":"Судак","kcal":84,"p":19},{"name":"Карп","kcal":127,"p":18},{"name":"Скумбрия","kcal":205,"p":19},{"name":"Сельдь","kcal":217,"p":18},{"name":"Сардина","kcal":208,"p":25},{"name":"Креветки","kcal":99,"p":24},{"name":"Кальмар","kcal":92,"p":16},{"name":"Мидии","kcal":86,"p":12},{"name":"Крабовое мясо","kcal":97,"p":19},{"name":"Икра красная","kcal":250,"p":29},{"name":"Яйцо куриное","kcal":157,"p":13},{"name":"Белок яйца","kcal":52,"p":11},{"name":"Желток яйца","kcal":322,"p":16},{"name":"Яйцо перепелиное","kcal":168,"p":12},{"name":"Молоко 0.5%","kcal":35,"p":3.4},{"name":"Молоко 1.5%","kcal":44,"p":3.2},{"name":"Молоко 2.5%","kcal":52,"p":3},{"name":"Молоко 3.2%","kcal":60,"p":3},{"name":"Кефир 1%","kcal":40,"p":3},{"name":"Кефир 2.5%","kcal":53,"p":3},{"name":"Айран","kcal":37,"p":2},{"name":"Ряженка 2.5%","kcal":54,"p":3},{"name":"Йогурт натуральный 2%","kcal":73,"p":10},{"name":"Греческий йогурт 2%","kcal":73,"p":10},{"name":"Йогурт сладкий","kcal":95,"p":4},{"name":"Творог 0%","kcal":71,"p":16.5},{"name":"Творог 2%","kcal":103,"p":18},{"name":"Творог 5%","kcal":121,"p":17},{"name":"Творог 9%","kcal":159,"p":16},{"name":"Сметана 10%","kcal":119,"p":3},{"name":"Сметана 15%","kcal":162,"p":3},{"name":"Сметана 20%","kcal":206,"p":2.8},{"name":"Сыр российский","kcal":363,"p":24},{"name":"Сыр голландский","kcal":352,"p":26},{"name":"Сыр моцарелла","kcal":280,"p":18},{"name":"Сыр сулугуни","kcal":286,"p":20},{"name":"Сыр фета","kcal":264,"p":14},{"name":"Сыр плавленый","kcal":300,"p":16},{"name":"Сливочное масло","kcal":748,"p":0.5},{"name":"Рис белый сухой","kcal":344,"p":7},{"name":"Рис бурый сухой","kcal":337,"p":7.5},{"name":"Рис варёный","kcal":116,"p":2.7},{"name":"Гречка сухая","kcal":343,"p":13},{"name":"Гречка варёная","kcal":110,"p":4},{"name":"Овсянка сухая","kcal":366,"p":12},{"name":"Овсянка готовая на воде","kcal":88,"p":3},{"name":"Пшено сухое","kcal":348,"p":11},{"name":"Перловка сухая","kcal":315,"p":9},{"name":"Булгур сухой","kcal":342,"p":12},{"name":"Булгур варёный","kcal":83,"p":3},{"name":"Кускус сухой","kcal":376,"p":13},{"name":"Киноа сухая","kcal":368,"p":14},{"name":"Манка сухая","kcal":328,"p":10},{"name":"Макароны твёрдых сортов сухие","kcal":350,"p":12},{"name":"Макароны варёные","kcal":131,"p":5},{"name":"Лапша яичная сухая","kcal":384,"p":14},{"name":"Хлеб белый","kcal":265,"p":8},{"name":"Хлеб цельнозерновой","kcal":247,"p":9},{"name":"Хлеб ржаной","kcal":210,"p":6},{"name":"Лаваш тонкий","kcal":277,"p":9},{"name":"Тостовый хлеб","kcal":290,"p":9},{"name":"Сухари","kcal":350,"p":10},{"name":"Хлебцы ржаные","kcal":320,"p":10},{"name":"Мука пшеничная","kcal":364,"p":10},{"name":"Мука цельнозерновая","kcal":340,"p":13},{"name":"Чечевица сухая","kcal":352,"p":24},{"name":"Чечевица варёная","kcal":116,"p":9},{"name":"Фасоль сухая","kcal":333,"p":21},{"name":"Фасоль варёная","kcal":127,"p":9},{"name":"Нут сухой","kcal":364,"p":19},{"name":"Нут варёный","kcal":164,"p":9},{"name":"Горох сухой","kcal":299,"p":23},{"name":"Горошек зелёный","kcal":81,"p":5},{"name":"Соевый сыр тофу","kcal":76,"p":8},{"name":"Картофель","kcal":77,"p":2},{"name":"Картофель варёный","kcal":82,"p":2},{"name":"Картофель жареный","kcal":192,"p":3},{"name":"Батат","kcal":86,"p":1.6},{"name":"Морковь","kcal":41,"p":0.9},{"name":"Свёкла","kcal":43,"p":1.6},{"name":"Капуста белокочанная","kcal":25,"p":1.3},{"name":"Капуста пекинская","kcal":16,"p":1.2},{"name":"Капуста цветная","kcal":25,"p":1.9},{"name":"Брокколи","kcal":34,"p":2.8},{"name":"Огурец","kcal":15,"p":0.7},{"name":"Помидор","kcal":18,"p":0.9},{"name":"Перец болгарский","kcal":31,"p":1},{"name":"Кабачок","kcal":24,"p":0.6},{"name":"Баклажан","kcal":25,"p":1},{"name":"Лук репчатый","kcal":40,"p":1.1},{"name":"Чеснок","kcal":149,"p":6},{"name":"Редис","kcal":16,"p":0.7},{"name":"Салат листовой","kcal":15,"p":1.4},{"name":"Шпинат","kcal":23,"p":2.9},{"name":"Зелень укроп","kcal":43,"p":3.5},{"name":"Петрушка","kcal":36,"p":3},{"name":"Грибы шампиньоны","kcal":27,"p":4.3},{"name":"Кукуруза варёная","kcal":96,"p":3.4},{"name":"Овощной салат без масла","kcal":30,"p":1.5},{"name":"Овощи тушёные","kcal":70,"p":2},{"name":"Овощная смесь замороженная","kcal":55,"p":2.5},{"name":"Банан","kcal":89,"p":1.1},{"name":"Яблоко","kcal":52,"p":0.3},{"name":"Груша","kcal":57,"p":0.4},{"name":"Апельсин","kcal":47,"p":0.9},{"name":"Мандарин","kcal":53,"p":0.8},{"name":"Грейпфрут","kcal":42,"p":0.8},{"name":"Лимон","kcal":29,"p":1.1},{"name":"Киви","kcal":61,"p":1.1},{"name":"Виноград","kcal":69,"p":0.7},{"name":"Персик","kcal":39,"p":0.9},{"name":"Нектарин","kcal":44,"p":1.1},{"name":"Абрикос","kcal":48,"p":1.4},{"name":"Слива","kcal":46,"p":0.7},{"name":"Хурма","kcal":67,"p":0.6},{"name":"Ананас","kcal":50,"p":0.5},{"name":"Манго","kcal":60,"p":0.8},{"name":"Арбуз","kcal":30,"p":0.6},{"name":"Дыня","kcal":34,"p":0.8},{"name":"Клубника","kcal":32,"p":0.7},{"name":"Малина","kcal":52,"p":1.2},{"name":"Черника","kcal":57,"p":0.7},{"name":"Голубика","kcal":57,"p":0.7},{"name":"Смородина","kcal":44,"p":1.4},{"name":"Вишня","kcal":50,"p":1},{"name":"Черешня","kcal":63,"p":1.1},{"name":"Финики","kcal":282,"p":2.5},{"name":"Курага","kcal":241,"p":3.4},{"name":"Изюм","kcal":299,"p":3.1},{"name":"Чернослив","kcal":240,"p":2.2},{"name":"Оливковое масло","kcal":884,"p":0},{"name":"Подсолнечное масло","kcal":884,"p":0},{"name":"Кокосовое масло","kcal":862,"p":0},{"name":"Орехи грецкие","kcal":654,"p":15},{"name":"Миндаль","kcal":579,"p":21},{"name":"Фундук","kcal":628,"p":15},{"name":"Кешью","kcal":553,"p":18},{"name":"Арахис","kcal":567,"p":26},{"name":"Фисташки","kcal":562,"p":20},{"name":"Семечки подсолнечные","kcal":584,"p":21},{"name":"Семена тыквы","kcal":559,"p":30},{"name":"Семена чиа","kcal":486,"p":17},{"name":"Семена льна","kcal":534,"p":18},{"name":"Арахисовая паста","kcal":588,"p":25},{"name":"Авокадо","kcal":160,"p":2},{"name":"Оливки","kcal":145,"p":1},{"name":"Майонез","kcal":680,"p":1},{"name":"Кетчуп","kcal":112,"p":1.3},{"name":"Протеин сывороточный","kcal":390,"p":78},{"name":"Казеин","kcal":360,"p":75},{"name":"Гейнер","kcal":380,"p":20},{"name":"Кола обычная","kcal":42,"p":0},{"name":"Кола zero","kcal":1,"p":0},{"name":"Сок апельсиновый","kcal":45,"p":0.7},{"name":"Сок яблочный","kcal":46,"p":0.1},{"name":"Энергетик сахарный","kcal":45,"p":0},{"name":"Чай без сахара","kcal":1,"p":0},{"name":"Кофе без сахара","kcal":2,"p":0},{"name":"Капучино на молоке","kcal":45,"p":2},{"name":"Латте","kcal":55,"p":3},{"name":"Какао сладкое","kcal":90,"p":3},{"name":"Плов с курицей","kcal":180,"p":10},{"name":"Плов с говядиной","kcal":220,"p":9},{"name":"Борщ","kcal":57,"p":3},{"name":"Суп куриный","kcal":50,"p":4},{"name":"Суп чечевичный","kcal":75,"p":5},{"name":"Окрошка","kcal":65,"p":4},{"name":"Котлета куриная","kcal":200,"p":18},{"name":"Котлета говяжья","kcal":250,"p":17},{"name":"Котлета свиная","kcal":320,"p":15},{"name":"Омлет","kcal":154,"p":10},{"name":"Сырники","kcal":220,"p":14},{"name":"Блины","kcal":230,"p":6},{"name":"Пельмени варёные","kcal":250,"p":12},{"name":"Манты","kcal":230,"p":12},{"name":"Самса с мясом","kcal":320,"p":12},{"name":"Лагман","kcal":120,"p":7},{"name":"Бешбармак","kcal":230,"p":13},{"name":"Шашлык куриный","kcal":180,"p":25},{"name":"Шашлык говяжий","kcal":220,"p":25},{"name":"Шашлык бараний","kcal":280,"p":22},{"name":"Голубцы","kcal":120,"p":7},{"name":"Перец фаршированный","kcal":115,"p":7},{"name":"Пюре картофельное","kcal":110,"p":2},{"name":"Гречка с курицей","kcal":140,"p":12},{"name":"Рис с курицей","kcal":150,"p":12},{"name":"Макароны с мясом","kcal":210,"p":11},{"name":"Цезарь с курицей","kcal":190,"p":11},{"name":"Оливье","kcal":198,"p":5},{"name":"Винегрет","kcal":130,"p":2},{"name":"Шаурма куриная средняя","kcal":220,"p":12},{"name":"Бургер","kcal":260,"p":13},{"name":"Чизбургер","kcal":300,"p":15},{"name":"Картофель фри","kcal":312,"p":3.4},{"name":"Пицца маргарита","kcal":250,"p":11},{"name":"Пицца пепперони","kcal":300,"p":13},{"name":"Хот-дог","kcal":290,"p":10},{"name":"Наггетсы","kcal":295,"p":15},{"name":"Донер","kcal":230,"p":12},{"name":"Шоколад молочный","kcal":535,"p":7},{"name":"Шоколад тёмный","kcal":546,"p":5},{"name":"Печенье","kcal":450,"p":6},{"name":"Вафли","kcal":520,"p":6},{"name":"Торт","kcal":350,"p":5},{"name":"Мороженое","kcal":207,"p":3.5},{"name":"Мёд","kcal":304,"p":0.3},{"name":"Сахар","kcal":387,"p":0},{"name":"Зефир","kcal":326,"p":0.8},{"name":"Мармелад","kcal":321,"p":0.1},{"name":"Роллы с лососем","kcal":180,"p":8},{"name":"Суши с лососем","kcal":160,"p":9},{"name":"Суши с тунцом","kcal":145,"p":10},{"name":"Хумус","kcal":166,"p":8},{"name":"Гуакамоле","kcal":150,"p":2},{"name":"Соевый соус","kcal":53,"p":8},{"name":"Творожный сыр","kcal":250,"p":6},{"name":"Консервы фасоль в томате","kcal":100,"p":5},{"name":"Кукурузные хлопья","kcal":360,"p":7},{"name":"Мюсли","kcal":350,"p":10},{"name":"Гранола","kcal":450,"p":10},{"name":"Протеиновый батончик","kcal":350,"p":30},{"name":"Батончик шоколадный","kcal":480,"p":6},{"name":"Салат цезарь с курицей готовый","kcal":190,"p":11},{"name":"Салат греческий готовый","kcal":140,"p":5},{"name":"Салат крабовый готовый","kcal":180,"p":7},{"name":"Салат с тунцом готовый","kcal":150,"p":12},{"name":"Салат оливье готовый","kcal":198,"p":5},{"name":"Салат винегрет готовый","kcal":130,"p":2},{"name":"Боул с курицей и рисом","kcal":145,"p":12},{"name":"Боул с лососем","kcal":180,"p":12},{"name":"Боул с тунцом","kcal":160,"p":14},{"name":"Поке с лососем","kcal":170,"p":10},{"name":"Поке с курицей","kcal":145,"p":12},{"name":"Сэндвич с курицей","kcal":230,"p":14},{"name":"Сэндвич с тунцом","kcal":215,"p":13},{"name":"Сэндвич с ветчиной и сыром","kcal":260,"p":14},{"name":"Сэндвич с яйцом","kcal":210,"p":11},{"name":"Ролл с курицей","kcal":220,"p":12},{"name":"Ролл цезарь","kcal":230,"p":12},{"name":"Тортилья с индейкой","kcal":210,"p":15},{"name":"Онигири с лососем","kcal":190,"p":6},{"name":"Онигири с тунцом","kcal":180,"p":7},{"name":"Онигири с курицей","kcal":185,"p":7},{"name":"Суп том ям готовый","kcal":85,"p":6},{"name":"Крем-суп грибной","kcal":90,"p":3},{"name":"Крем-суп тыквенный","kcal":70,"p":2},{"name":"Куриный суп готовый","kcal":50,"p":4},{"name":"Солянка готовая","kcal":95,"p":5},{"name":"Паста карбонара готовая","kcal":260,"p":10},{"name":"Паста болоньезе готовая","kcal":210,"p":11},{"name":"Паста с курицей","kcal":190,"p":12},{"name":"Лазанья мясная","kcal":190,"p":11},{"name":"Курица терияки с рисом","kcal":170,"p":13},{"name":"Говядина с гречкой готовая","kcal":150,"p":13},{"name":"Котлета по-киевски","kcal":290,"p":15},{"name":"Куриные тефтели","kcal":170,"p":15},{"name":"Тефтели говяжьи","kcal":210,"p":14},{"name":"Гречка с грибами готовая","kcal":120,"p":4},{"name":"Рис с овощами готовый","kcal":110,"p":3},{"name":"Картофель запечённый готовый","kcal":120,"p":2},{"name":"Овощи гриль готовые","kcal":80,"p":2},{"name":"Пельмени говядина свинина","kcal":260,"p":12},{"name":"Пельмени куриные","kcal":220,"p":13},{"name":"Вареники с картошкой","kcal":190,"p":5},{"name":"Вареники с творогом","kcal":220,"p":9},{"name":"Хинкали","kcal":235,"p":11},{"name":"Наггетсы замороженные","kcal":270,"p":14},{"name":"Стрипсы куриные","kcal":260,"p":16},{"name":"Котлеты замороженные куриные","kcal":210,"p":15},{"name":"Котлеты замороженные говяжьи","kcal":250,"p":16},{"name":"Блины с мясом","kcal":240,"p":10},{"name":"Блины с творогом","kcal":230,"p":9},{"name":"Блины без начинки","kcal":210,"p":6},{"name":"Сырники замороженные","kcal":220,"p":14},{"name":"Пицца замороженная сырная","kcal":260,"p":11},{"name":"Пицца замороженная мясная","kcal":290,"p":12},{"name":"Пицца замороженная овощная","kcal":230,"p":9},{"name":"Чебурек","kcal":300,"p":10},{"name":"Самса куриная","kcal":290,"p":12},{"name":"Самса говяжья","kcal":320,"p":12},{"name":"Круассан с ветчиной и сыром","kcal":340,"p":11},{"name":"Йогурт питьевой клубника","kcal":80,"p":3},{"name":"Йогурт питьевой без сахара","kcal":55,"p":4},{"name":"Творожок сладкий","kcal":140,"p":8},{"name":"Творожный десерт","kcal":180,"p":7},{"name":"Сырок глазированный","kcal":400,"p":8},{"name":"Молочный коктейль","kcal":95,"p":3},{"name":"Кефир био","kcal":45,"p":3},{"name":"Скир натуральный","kcal":65,"p":11},{"name":"Скир ягодный","kcal":90,"p":10},{"name":"Простокваша","kcal":58,"p":3},{"name":"Сливки 10%","kcal":118,"p":3},{"name":"Сливки 20%","kcal":206,"p":2.5},{"name":"Молоко безлактозное 1.5%","kcal":44,"p":3.2},{"name":"Молоко безлактозное 2.5%","kcal":52,"p":3},{"name":"Молоко овсяное","kcal":45,"p":1},{"name":"Молоко миндальное","kcal":25,"p":0.5},{"name":"Молоко кокосовое питьевое","kcal":50,"p":0.5},{"name":"Сыр чеддер","kcal":402,"p":25},{"name":"Сыр пармезан","kcal":431,"p":38},{"name":"Сыр гауда","kcal":356,"p":25},{"name":"Сыр маасдам","kcal":350,"p":25},{"name":"Сыр брынза","kcal":260,"p":17},{"name":"Сыр творожный лёгкий","kcal":180,"p":9},{"name":"Колбаса докторская","kcal":257,"p":13},{"name":"Салями","kcal":430,"p":22},{"name":"Бекон","kcal":500,"p":14},{"name":"Грудинка копчёная","kcal":520,"p":10},{"name":"Индейка нарезка","kcal":110,"p":20},{"name":"Куриная ветчина","kcal":130,"p":18},{"name":"Фасоль красная консервированная","kcal":95,"p":6},{"name":"Нут консервированный","kcal":120,"p":6},{"name":"Кукуруза консервированная","kcal":86,"p":3},{"name":"Горошек консервированный","kcal":73,"p":5},{"name":"Томаты протёртые","kcal":32,"p":1.5},{"name":"Паста томатная","kcal":82,"p":4},{"name":"Огурцы маринованные","kcal":16,"p":0.8},{"name":"Оливки зелёные","kcal":145,"p":1},{"name":"Маслины","kcal":115,"p":1},{"name":"Тунец салатный","kcal":116,"p":25},{"name":"Сардина в масле","kcal":220,"p":20},{"name":"Шпроты","kcal":363,"p":17},{"name":"Печень трески","kcal":613,"p":4},{"name":"Икра кабачковая","kcal":97,"p":1},{"name":"Хумус классический","kcal":166,"p":8},{"name":"Каша овсяная быстрого приготовления","kcal":370,"p":11},{"name":"Каша рисовая быстрого приготовления","kcal":360,"p":7},{"name":"Каша гречневая быстрого приготовления","kcal":330,"p":10},{"name":"Гранола шоколадная","kcal":460,"p":9},{"name":"Гранола ореховая","kcal":470,"p":10},{"name":"Мюсли без сахара","kcal":340,"p":10},{"name":"Кукурузные хлопья сладкие","kcal":380,"p":7},{"name":"Подушечки шоколадные","kcal":420,"p":8},{"name":"Хлебцы кукурузные","kcal":370,"p":8},{"name":"Хлебцы гречневые","kcal":320,"p":10},{"name":"Хлебцы рисовые","kcal":380,"p":8},{"name":"Тортилья пшеничная","kcal":310,"p":8},{"name":"Булочка для бургера","kcal":280,"p":8},{"name":"Багет","kcal":270,"p":8},{"name":"Чиабатта","kcal":260,"p":8},{"name":"Чипсы картофельные","kcal":536,"p":6},{"name":"Чипсы начос","kcal":500,"p":7},{"name":"Сухарики","kcal":410,"p":11},{"name":"Попкорн солёный","kcal":380,"p":8},{"name":"Попкорн сладкий","kcal":450,"p":5},{"name":"Протеиновый батончик шоколад","kcal":350,"p":30},{"name":"Батончик мюсли","kcal":390,"p":8},{"name":"Батончик ореховый","kcal":480,"p":12},{"name":"Печенье овсяное","kcal":430,"p":6},{"name":"Печенье шоколадное","kcal":490,"p":6},{"name":"Пряники","kcal":350,"p":5},{"name":"Вафли шоколадные","kcal":520,"p":6},{"name":"Круассан классический","kcal":406,"p":8},{"name":"Пончик","kcal":420,"p":6},{"name":"Маффин шоколадный","kcal":420,"p":6},{"name":"Эклер","kcal":330,"p":6},{"name":"Творожная запеканка","kcal":190,"p":12},{"name":"Пудинг ванильный","kcal":120,"p":3},{"name":"Пудинг шоколадный","kcal":140,"p":3},{"name":"Желе фруктовое","kcal":80,"p":1},{"name":"Вода газированная","kcal":0,"p":0},{"name":"Вода негазированная","kcal":0,"p":0},{"name":"Квас","kcal":37,"p":0},{"name":"Компот","kcal":60,"p":0.2},{"name":"Морс","kcal":45,"p":0.2},{"name":"Сок томатный","kcal":18,"p":0.8},{"name":"Холодный чай сладкий","kcal":35,"p":0},{"name":"Изотоник","kcal":25,"p":0},{"name":"Соус терияки","kcal":140,"p":4},{"name":"Соус барбекю","kcal":170,"p":1},{"name":"Соус сырный","kcal":300,"p":3},{"name":"Соус чесночный","kcal":350,"p":2},{"name":"Горчица","kcal":66,"p":4},{"name":"Аджика","kcal":59,"p":2},{"name":"Песто","kcal":450,"p":5},{"name":"Соус песто","kcal":450,"p":5},{"name":"Ягоды замороженные смесь","kcal":45,"p":1},{"name":"Манго замороженное","kcal":60,"p":0.8},{"name":"Овощи мексиканская смесь","kcal":70,"p":3},{"name":"Овощи итальянская смесь","kcal":50,"p":2},{"name":"Брокколи замороженная","kcal":34,"p":3},{"name":"Шпинат замороженный","kcal":25,"p":3},{"name":"Картофельные дольки замороженные","kcal":150,"p":3},{"name":"Картофель фри замороженный","kcal":180,"p":3},{"name":"Курица гриль","kcal":210,"p":27},{"name":"Куриное филе запечённое","kcal":150,"p":29},{"name":"Индейка запечённая","kcal":130,"p":27},{"name":"Ростбиф","kcal":170,"p":27},{"name":"Буженина","kcal":250,"p":16},{"name":"Рёбра свиные","kcal":320,"p":18},{"name":"Фрикадельки куриные","kcal":170,"p":15},{"name":"Фрикадельки говяжьи","kcal":220,"p":14},{"name":"Куриные колбаски","kcal":180,"p":16},{"name":"Говяжьи колбаски","kcal":280,"p":14},{"name":"Пюре яблочное без сахара","kcal":50,"p":0.3},{"name":"Пюре фруктовое","kcal":65,"p":0.5},{"name":"Хлебец с творогом","kcal":160,"p":10},{"name":"Салат морковь по-корейски","kcal":130,"p":1},{"name":"Капуста квашеная","kcal":19,"p":1.8},{"name":"Свёкла варёная","kcal":49,"p":1.8},{"name":"Рамен с курицей","kcal":110,"p":6},{"name":"Удон с курицей","kcal":170,"p":9},{"name":"Соба с овощами","kcal":150,"p":6},{"name":"Фунчоза с курицей","kcal":160,"p":10},{"name":"Кимчи","kcal":25,"p":2},{"name":"Гёдза с курицей","kcal":230,"p":12},{"name":"Гёдза со свининой","kcal":260,"p":11},{"name":"Спринг-роллы","kcal":180,"p":6},{"name":"Буррито с курицей","kcal":230,"p":12},{"name":"Кесадилья с сыром","kcal":300,"p":12},{"name":"Тако с говядиной","kcal":250,"p":13},{"name":"Курт","kcal":260,"p":25},{"name":"Казы","kcal":470,"p":18},{"name":"Шужук","kcal":410,"p":18},{"name":"Баурсак","kcal":390,"p":7},{"name":"Лепёшка тандырная","kcal":280,"p":8},{"name":"Чак-чак","kcal":420,"p":5},{"name":"Кымыз","kcal":50,"p":2},{"name":"Шубат","kcal":70,"p":3},{"name":"Айран домашний","kcal":37,"p":2},{"name":"Долма","kcal":180,"p":8},{"name":"Самса с тыквой","kcal":250,"p":6},{"name":"Манты с тыквой","kcal":190,"p":6},{"name":"Манты с мясом","kcal":230,"p":12},{"name":"Лагман жареный","kcal":180,"p":9},{"name":"Лагман суп","kcal":120,"p":7},{"name":"Бешбармак с кониной","kcal":250,"p":14},{"name":"Плов узбекский","kcal":220,"p":8}];
+foods = foods.map(normalizeFood);
+var extraFoods = [{"name": "Куриная грудка копчёная", "kcal": 150, "p": 28}, {"name": "Курица в сливочном соусе", "kcal": 190, "p": 15}, {"name": "Курица карри с рисом", "kcal": 165, "p": 11}, {"name": "Индейка в сливочном соусе", "kcal": 170, "p": 18}, {"name": "Говядина тушёная", "kcal": 220, "p": 22}, {"name": "Гуляш говяжий", "kcal": 180, "p": 14}, {"name": "Бефстроганов", "kcal": 210, "p": 15}, {"name": "Куриная лапша готовая", "kcal": 75, "p": 5}, {"name": "Рис жасмин варёный", "kcal": 130, "p": 2.5}, {"name": "Рис басмати варёный", "kcal": 121, "p": 3}, {"name": "Картофельное пюре с молоком", "kcal": 120, "p": 2.2}, {"name": "Картофельное пюре с маслом", "kcal": 145, "p": 2}, {"name": "Салат коул слоу", "kcal": 150, "p": 1.5}, {"name": "Салат с курицей и киноа", "kcal": 155, "p": 12}, {"name": "Салат с креветками", "kcal": 130, "p": 11}, {"name": "Боул с говядиной", "kcal": 190, "p": 13}, {"name": "Боул овощной", "kcal": 115, "p": 5}, {"name": "Готовый омлет с сыром", "kcal": 190, "p": 13}, {"name": "Яичница с ветчиной", "kcal": 210, "p": 14}, {"name": "Скрэмбл", "kcal": 160, "p": 11}, {"name": "Каша овсяная на молоке", "kcal": 110, "p": 4}, {"name": "Каша гречневая на молоке", "kcal": 115, "p": 4}, {"name": "Каша рисовая на молоке", "kcal": 120, "p": 3.5}, {"name": "Готовый протеиновый йогурт", "kcal": 75, "p": 10}, {"name": "Творог зернёный", "kcal": 100, "p": 12}, {"name": "Творог зернёный со сливками", "kcal": 130, "p": 11}, {"name": "Сырники готовые магазинные", "kcal": 240, "p": 13}, {"name": "Панкейки протеиновые", "kcal": 190, "p": 16}, {"name": "Панкейки обычные", "kcal": 235, "p": 6}, {"name": "Готовый салат с лососем", "kcal": 170, "p": 11}, {"name": "Рыба белая запечённая", "kcal": 110, "p": 22}, {"name": "Рыба в кляре", "kcal": 230, "p": 14}, {"name": "Креветки в соусе", "kcal": 130, "p": 16}, {"name": "Ролл Филадельфия", "kcal": 220, "p": 8}, {"name": "Ролл Калифорния", "kcal": 190, "p": 7}, {"name": "Сет суши средний", "kcal": 180, "p": 8}, {"name": "Вок с курицей", "kcal": 180, "p": 10}, {"name": "Вок с говядиной", "kcal": 200, "p": 11}, {"name": "Вок овощной", "kcal": 150, "p": 5}, {"name": "Фалафель", "kcal": 330, "p": 13}, {"name": "Пита с курицей", "kcal": 230, "p": 13}, {"name": "Пита с фалафелем", "kcal": 250, "p": 10}, {"name": "Суп-пюре чечевичный готовый", "kcal": 95, "p": 6}, {"name": "Суп мисо", "kcal": 40, "p": 3}, {"name": "Суп рамен готовый", "kcal": 130, "p": 6}, {"name": "Пирожок с картошкой", "kcal": 260, "p": 6}, {"name": "Пирожок с мясом", "kcal": 290, "p": 10}, {"name": "Хачапури", "kcal": 330, "p": 12}, {"name": "Булгур с овощами готовый", "kcal": 125, "p": 4}, {"name": "Киноа с овощами готовая", "kcal": 135, "p": 5}, {"name": "Куриный рулет", "kcal": 180, "p": 20}, {"name": "Лаваш с сыром", "kcal": 290, "p": 12}, {"name": "Лаваш с курицей", "kcal": 230, "p": 14}, {"name": "Салат табуле", "kcal": 120, "p": 3}, {"name": "Паста с тунцом", "kcal": 210, "p": 13}, {"name": "Паста с лососем", "kcal": 240, "p": 12}, {"name": "Паста с грибами", "kcal": 190, "p": 7}, {"name": "Котлета из индейки", "kcal": 180, "p": 18}, {"name": "Котлета рыбная", "kcal": 170, "p": 14}, {"name": "Стейк куриный готовый", "kcal": 155, "p": 28}, {"name": "Стейк говяжий готовый", "kcal": 230, "p": 26}, {"name": "Фарш куриный", "kcal": 143, "p": 17}, {"name": "Фарш индейки", "kcal": 140, "p": 19}, {"name": "Фарш говяжий постный", "kcal": 176, "p": 20}, {"name": "Фасоль в соусе", "kcal": 105, "p": 6}, {"name": "Нут в соусе", "kcal": 135, "p": 6}, {"name": "Готовая гречка с овощами", "kcal": 115, "p": 4}, {"name": "Готовый рис с яйцом", "kcal": 165, "p": 6}, {"name": "Готовый картофель с грибами", "kcal": 135, "p": 4}, {"name": "Пельмени с индейкой", "kcal": 220, "p": 13}, {"name": "Равиоли с сыром", "kcal": 250, "p": 10}, {"name": "Готовая запеканка картофельная", "kcal": 170, "p": 7}, {"name": "Готовая запеканка творожная", "kcal": 190, "p": 13}, {"name": "Протеиновый пудинг", "kcal": 90, "p": 10}, {"name": "Протеиновый коктейль готовый", "kcal": 75, "p": 12}].map(normalizeFood);
+foods = foods.concat(extraFoods).map(normalizeFood);
+var baseFoods = foods.slice();
+foods = baseFoods.concat(userProducts).map(normalizeFood);
+
+var workoutNames = ["Нет", "Гантели: всё тело", "Гантели: верх тела", "Гантели: ноги и ягодицы", "Гантели: грудь и спина", "Гантели: руки и плечи", "Гантели: жиросжигание", "Гантели: спина и осанка", "Баскетбол: техника и бросок", "Баскетбол: кондиция и ноги", "Баскетбол: игровой день", "Силовая: собственный вес", "Кардио: ходьба и интервалы", "Кардио: HIIT без прыжков", "Пресс и кор", "Мобилити и восстановление"];
+var workouts = [{"title": "Гантели: всё тело", "type": "Гантели", "icon": "🏋️", "desc": "Полноценная силовая тренировка с гантелями на всё тело.", "tags": ["гантели", "всё тело", "сила"], "beginner": ["Разминка 4 мин", "Приседания с гантелями 2×10", "Жим гантелей лёжа на полу 2×10", "Тяга гантелей в наклоне 2×10", "Румынская тяга 2×10", "Планка 2×25 сек", "Заминка 2 мин"], "medium": ["Разминка 5 мин", "Приседания с гантелями 3×10–12", "Жим гантелей лёжа 3×10", "Тяга гантелей в наклоне 3×10–12", "Румынская тяга 3×10–12", "Жим гантелей вверх 3×8–10", "Планка 3×35 сек", "Заминка 3 мин"], "advanced": ["Разминка 7 мин", "Приседания с гантелями 4×12", "Жим гантелей лёжа 4×8–12", "Тяга гантелей в наклоне 4×10–12", "Румынская тяга 4×10–12", "Выпады с гантелями 3×10 на ногу", "Жим гантелей вверх 4×8–10", "Планка 4×45–60 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=full+body+dumbbell+workout+technique"}, {"title": "Гантели: верх тела", "type": "Гантели", "icon": "💪", "desc": "Грудь, спина, плечи и руки.", "tags": ["гантели", "верх", "руки"], "beginner": ["Разминка плеч 3 мин", "Жим гантелей лёжа на полу 2×10", "Тяга гантелей в наклоне 2×10", "Подъём на бицепс 2×10", "Разгибание гантели из-за головы 2×10", "Подъёмы через стороны 2×12"], "medium": ["Разминка 5 мин", "Жим гантелей лёжа 3×10", "Тяга гантелей в наклоне 3×12", "Жим гантелей сидя 3×10", "Подъём на бицепс 3×12", "Французский жим 3×12", "Подъёмы через стороны 3×15"], "advanced": ["Разминка 7 мин", "Жим гантелей лёжа 4×8–12", "Тяга гантелей в наклоне 4×10–12", "Жим гантелей сидя 4×8–10", "Разведение гантелей лёжа 3×12", "Молотки 3×12", "Французский жим 3×12", "Подъёмы через стороны 4×15", "Планка 3×45 сек"], "video": "https://www.youtube.com/results?search_query=upper+body+dumbbell+workout+proper+form"}, {"title": "Гантели: ноги и ягодицы", "type": "Гантели", "icon": "🦵", "desc": "Упор на ноги, ягодицы и заднюю поверхность бедра.", "tags": ["гантели", "ноги", "ягодицы"], "beginner": ["Разминка 4 мин", "Приседания с гантелями 2×10", "Выпады назад без веса 2×8 на ногу", "Ягодичный мост 2×15", "Румынская тяга лёгкая 2×10", "Подъём на носки 2×20"], "medium": ["Разминка 5 мин", "Приседания с гантелями 3×12", "Выпады назад с гантелями 3×10 на ногу", "Румынская тяга 3×12", "Ягодичный мост с гантелью 3×15", "Подъём на носки 3×20", "Стульчик 2×40 сек"], "advanced": ["Разминка 7 мин", "Приседания с гантелями 4×12", "Болгарские приседания 4×8–10 на ногу", "Румынская тяга 4×12", "Ягодичный мост с гантелью 4×15–20", "Выпады ходьбой 3×12 на ногу", "Подъём на носки 4×25", "Стульчик 3×60 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=dumbbell+legs+glutes+workout+form"}, {"title": "Гантели: грудь и спина", "type": "Гантели", "icon": "🦅", "desc": "Антагонисты: жимы и тяги для ровной осанки.", "tags": ["гантели", "грудь", "спина"], "beginner": ["Разминка 3 мин", "Жим гантелей лёжа 2×10", "Тяга одной гантели 2×10 на сторону", "Разводка лёгкая 2×12", "Супермен 2×12", "Планка 2×25 сек"], "medium": ["Разминка 5 мин", "Жим гантелей лёжа 3×10–12", "Тяга одной гантели 3×12 на сторону", "Разводка гантелей 3×12", "Тяга двух гантелей в наклоне 3×12", "Супермен 3×15", "Планка 3×35 сек"], "advanced": ["Разминка 7 мин", "Жим гантелей лёжа 4×8–12", "Тяга одной гантели 4×10–12 на сторону", "Разводка гантелей 4×12", "Тяга двух гантелей в наклоне 4×12", "Пуловер с гантелью 3×12", "Супермен 4×15", "Планка 4×45 сек"], "video": "https://www.youtube.com/results?search_query=dumbbell+chest+back+workout"}, {"title": "Гантели: руки и плечи", "type": "Гантели", "icon": "🏋️‍♂️", "desc": "Отдельная тренировка для плеч, бицепса и трицепса.", "tags": ["гантели", "руки", "плечи"], "beginner": ["Разминка плеч 3 мин", "Жим гантелей сидя 2×10", "Подъём на бицепс 2×10", "Разгибание гантели из-за головы 2×10", "Подъёмы через стороны 2×12"], "medium": ["Разминка 5 мин", "Жим гантелей вверх 3×10", "Подъём на бицепс 3×12", "Молотки 3×12", "Французский жим 3×12", "Подъёмы через стороны 3×15", "Планка 2×35 сек"], "advanced": ["Разминка 7 мин", "Жим гантелей вверх 4×8–10", "Подъём на бицепс 4×10–12", "Молотки 4×12", "Французский жим 4×12", "Разгибание на трицепс в наклоне 3×15", "Подъёмы через стороны 4×15", "Подъёмы перед собой 3×12", "Планка 3×45 сек"], "video": "https://www.youtube.com/results?search_query=dumbbell+arms+shoulders+workout+form"}, {"title": "Гантели: жиросжигание", "type": "Гантели", "icon": "🔥", "desc": "Круговая тренировка с гантелями для расхода калорий.", "tags": ["гантели", "кардио", "жиросжигание"], "beginner": ["Разминка 4 мин", "3 круга: приседание с гантелью 10", "Жим гантелей вверх 8", "Тяга гантелей 10", "Отдых 90 сек", "Заминка 3 мин"], "medium": ["Разминка 5 мин", "4 круга: гоблет-присед 12", "Жим гантелей вверх 10", "Тяга гантелей 12", "Румынская тяга 12", "Бой с тенью 40 сек", "Отдых 75 сек"], "advanced": ["Разминка 7 мин", "5–6 кругов: гоблет-присед 15", "Жим гантелей вверх 12", "Тяга гантелей 15", "Румынская тяга 15", "Выпады 10 на ногу", "Бой с тенью 60 сек", "Отдых 60 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=dumbbell+metabolic+conditioning+workout"}, {"title": "Гантели: спина и осанка", "type": "Гантели", "icon": "🧍", "desc": "Спина, задняя дельта, корпус и осанка.", "tags": ["гантели", "спина", "осанка"], "beginner": ["Разминка 4 мин", "Тяга гантелей в наклоне 2×10", "Разведения в наклоне 2×12", "Супермен 2×12", "Планка 2×25 сек"], "medium": ["Разминка 5 мин", "Тяга одной гантели 3×12 на сторону", "Тяга двух гантелей 3×12", "Разведения в наклоне 3×15", "Пуловер 3×12", "Планка 3×40 сек"], "advanced": ["Разминка 7 мин", "Тяга одной гантели 4×12 на сторону", "Тяга двух гантелей 4×12", "Разведения в наклоне 4×15", "Пуловер 4×12", "Румынская тяга 4×12", "Планка 4×50 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=dumbbell+back+workout+posture"}, {"title": "Баскетбол: техника и бросок", "type": "Баскетбол", "icon": "🏀", "desc": "Ведение, бросок, финиши и штрафные.", "tags": ["баскетбол", "техника", "бросок"], "beginner": ["Разминка 5 мин", "Ведение правой 3×30 сек", "Ведение левой 3×30 сек", "Броски близко 20 попыток", "Штрафные 10 попыток"], "medium": ["Разминка 7 мин", "Низкое ведение правой/левой 4×30 сек", "Кроссоверы 4×20 сек", "Финиши под кольцом 3×10", "Броски со средней 30 попыток", "Штрафные 20 попыток"], "advanced": ["Разминка 10 мин", "Ведение на скорости 6×30 сек", "Кроссовер + проход 5×6", "Финиши правой/левой 5×10", "Броски с 5 точек по 10", "Штрафные 30 попыток", "Броски после ведения 30 попыток", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=basketball+shooting+drills+ball+handling"}, {"title": "Баскетбол: кондиция и ноги", "type": "Баскетбол", "icon": "⛹️", "desc": "Физподготовка для площадки: ноги, ускорения, выносливость.", "tags": ["баскетбол", "кардио", "ноги"], "beginner": ["Разминка 5 мин", "Защитная стойка 3×20 сек", "Боковые шаги 3×20 сек", "Приседания 2×12", "Подъём на носки 2×20", "Планка 2×20 сек"], "medium": ["Разминка 7 мин", "Защитная стойка 4×30 сек", "Боковые шаги 4×25 сек", "Спринт 6×15 м", "Прыжки вверх мягко 3×8", "Приседания 3×15", "Планка 3×40 сек"], "advanced": ["Разминка 10 мин", "Защитная стойка 5×40 сек", "Боковые шаги 5×30 сек", "Спринт 10×20 м", "Челнок 6×30 сек", "Прыжки вверх 4×10", "Выпады 4×12", "Планка 4×45 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=basketball+conditioning+workout+drills"}, {"title": "Баскетбол: игровой день", "type": "Баскетбол", "icon": "🏆", "desc": "Если играешь матч или стритбол, это план разминки и добивки.", "tags": ["баскетбол", "игра", "кардио"], "beginner": ["Разминка 8 мин", "Лёгкая игра 20–30 мин", "Штрафные 10 попыток", "Растяжка 5 мин"], "medium": ["Разминка 10 мин", "Игра 30–45 мин", "Штрафные 20 попыток", "Броски со средней 20 попыток", "Растяжка 5 мин"], "advanced": ["Разминка 12 мин", "Игра 45–60 мин", "После игры: штрафные 30", "Броски с 5 точек по 5", "Лёгкая растяжка 8 мин", "Вода + белковый приём пищи"], "video": "https://www.youtube.com/results?search_query=basketball+warm+up+routine"}, {"title": "Силовая: собственный вес", "type": "Силовая", "icon": "🧱", "desc": "Без оборудования, подходит дома.", "tags": ["дом", "сила", "без оборудования"], "beginner": ["Разминка 4 мин", "Приседания к стулу 2×10", "Отжимания от стены 2×12", "Ягодичный мост 2×15", "Планка 2×20 сек", "Заминка 2 мин"], "medium": ["Разминка 5 мин", "Приседания 3×15", "Отжимания от стола/пола 3×10", "Выпады назад 3×10 на ногу", "Ягодичный мост 3×20", "Планка 3×35 сек"], "advanced": ["Разминка 7 мин", "Приседания 5×15", "Отжимания 5×макс", "Выпады 4×12 на ногу", "Ягодичный мост 4×25", "Болгарские приседания 3×10", "Планка 4×60 сек", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=bodyweight+strength+workout+home"}, {"title": "Кардио: ходьба и интервалы", "type": "Кардио", "icon": "🚶", "desc": "Безопасное кардио для жиросжигания.", "tags": ["ходьба", "кардио"], "beginner": ["Ходьба 15–20 мин", "Темп комфортный", "В конце 2 мин спокойной ходьбы"], "medium": ["Быстрая ходьба 30–35 мин", "Каждые 5 мин ускорение на 30 сек", "Заминка 3 мин"], "advanced": ["Быстрая ходьба 45–55 мин", "10 интервалов: 1 мин быстро / 2 мин спокойно", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=brisk+walking+interval+workout"}, {"title": "Кардио: HIIT без прыжков", "type": "Кардио", "icon": "⚡", "desc": "Интервалы дома без шума.", "tags": ["hiit", "без прыжков"], "beginner": ["Разминка 4 мин", "20 сек работа / 40 сек отдых × 3 круга", "Приседания", "Шаги в планке", "Бой с тенью", "Заминка 3 мин"], "medium": ["Разминка 5 мин", "30 сек работа / 30 сек отдых × 4 круга", "Приседания", "Шаги в планке", "Альпинист медленно", "Бой с тенью", "Заминка 4 мин"], "advanced": ["Разминка 7 мин", "40 сек работа / 20 сек отдых × 5–6 кругов", "Приседания", "Шаги в планке", "Альпинист", "Бой с тенью", "Выпады назад", "Планка", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=low+impact+hiit+workout"}, {"title": "Пресс и кор", "type": "Пресс", "icon": "🧠", "desc": "Пресс, стабилизация, поясница.", "tags": ["пресс", "кор"], "beginner": ["Разминка 3 мин", "Скручивания 2×12", "Колени к груди лёжа 2×10", "Планка 2×20 сек", "Боковая планка 2×15 сек"], "medium": ["Разминка 4 мин", "Скручивания 3×15", "Подъём ног 3×12", "Планка 3×40 сек", "Боковая планка 3×25 сек", "Велосипед 3×20"], "advanced": ["Разминка 5 мин", "Скручивания 4×20", "Подъём ног 4×15", "Планка 4×60 сек", "Боковая планка 4×35 сек", "Велосипед 4×30", "Dead bug 3×12 на сторону", "Заминка 5 мин"], "video": "https://www.youtube.com/results?search_query=core+workout+proper+form"}, {"title": "Мобилити и восстановление", "type": "Лёгкая", "icon": "🧘", "desc": "Восстановление, растяжка, подвижность.", "tags": ["растяжка", "восстановление"], "beginner": ["Дыхание 2 мин", "Кошка-корова 1 мин", "Растяжка бёдер 2 мин", "Поза ребёнка 2 мин", "Лёгкая ходьба 8–10 мин"], "medium": ["Дыхание 3 мин", "Кошка-корова 2 мин", "Сгибатели бедра 2×60 сек", "Икры 2×60 сек", "Грудь у стены 2×60 сек", "Ходьба 15 мин"], "advanced": ["Дыхание 5 мин", "Мобилити тазобедренных 8 мин", "Грудной отдел 6 мин", "Растяжка ног 10 мин", "Плечи и грудь 8 мин", "Лёгкая прогулка 20 мин"], "video": "https://www.youtube.com/results?search_query=full+body+mobility+routine"}];
+var baseWorkoutTitles = {};
+workouts.forEach(function(w){ baseWorkoutTitles[w.title] = true; });
+workouts = workouts.concat(customWorkouts);
+workoutNames = ['Нет'].concat(workouts.map(function(w){ return w.title; }));
+
+var builtInMealTemplates = [
+  {name:'Белковый завтрак', items:[{name:'Овсянка сухая', grams:60, meal:'Завтрак'},{name:'Яйцо куриное', grams:100, meal:'Завтрак'},{name:'Греческий йогурт 2%', grams:150, meal:'Завтрак'}]},
+  {name:'Обед курица + гречка', items:[{name:'Куриная грудка готовая', grams:180, meal:'Обед'},{name:'Гречка варёная', grams:220, meal:'Обед'},{name:'Овощной салат без масла', grams:250, meal:'Обед'}]},
+  {name:'Лёгкий ужин', items:[{name:'Творог 5%', grams:250, meal:'Ужин'},{name:'Яблоко', grams:150, meal:'Ужин'}]},
+  {name:'После тренировки', items:[{name:'Протеин сывороточный', grams:30, meal:'Перекус'},{name:'Банан', grams:120, meal:'Перекус'}]},
+  {name:'Рыба + картофель', items:[{name:'Лосось', grams:160, meal:'Ужин'},{name:'Картофель варёный', grams:250, meal:'Ужин'},{name:'Овощи тушёные', grams:200, meal:'Ужин'}]}
+];
+
+function saveStorage(){
+  localStorage.setItem('fitProV2Settings', JSON.stringify(settings));
+  localStorage.setItem('fitProV2Entries', JSON.stringify(entries));
+  localStorage.setItem('fitProV2Meals', JSON.stringify(meals));
+  localStorage.setItem('fitProV2Water', JSON.stringify(water));
+  localStorage.setItem('fitProV2UserProducts', JSON.stringify(userProducts));
+  localStorage.setItem('fitProV2WorkoutChecks', JSON.stringify(workoutChecks));
+  localStorage.setItem('fitProV2WorkoutLevels', JSON.stringify(workoutLevels));
+  localStorage.setItem('fitProV2FavoriteFoods', JSON.stringify(favoriteFoods));
+  localStorage.setItem('fitProV2MealTemplates', JSON.stringify(customMealTemplates));
+  localStorage.setItem('fitProV2Measurements', JSON.stringify(measurements));
+  localStorage.setItem('fitProV2CustomWorkouts', JSON.stringify(customWorkouts));
+}
+
+function dayMeals(d){ return (meals[d] || []).map(function(m){ m.p=round1(m.p||0); m.f=round1(m.f||0); m.c=round1(m.c||0); return m; }); }
+function dayWater(d){ return water[d] || 0; }
+function mealTotals(d){
+  return dayMeals(d).reduce(function(a,m){ a.kcal += m.kcal || 0; a.p += m.p || 0; a.f += m.f || 0; a.c += m.c || 0; return a; }, {kcal:0,p:0,f:0,c:0});
+}
+function planByDay(d){
+  var day = new Date(d + 'T12:00:00').getDay();
+  var map = {1:'Гантели: всё тело',2:'Баскетбол: техника и бросок',3:'Гантели: верх тела',4:'Кардио: ходьба и интервалы',5:'Гантели: ноги и ягодицы',6:'Пресс и кор',0:'Мобилити и восстановление'};
+  return map[day];
+}
+
+function initSelects(){
+  el('workout').innerHTML = workoutNames.map(function(x){ return '<option>'+x+'</option>'; }).join('');
+}
+
+function renderTodayPlan(){
+  var d = val('date') || today();
+  setText('todayPlan', 'Сегодня по плану: ' + planByDay(d) + '. Калории ' + settings.goalCalories + ' ккал, белок ' + settings.goalProtein + '+ г, вода ' + settings.goalWater + ' л, шаги ' + settings.goalSteps + '+.');
+}
+function fillPlanForToday(){
+  el('workout').value = planByDay(val('date') || today());
+  renderTodayPlan();
+}
+
+function loadDate(d){
+  setVal('date', d);
+  var e = entries.find(function(x){ return x.date === d; }) || {};
+  setVal('weight', e.weight != null ? e.weight : '');
+  setVal('steps', e.steps != null ? e.steps : '');
+  setVal('sleep', e.sleep != null ? e.sleep : '');
+  setVal('note', e.note || '');
+  el('workout').value = e.workout || planByDay(d);
+  el('doneWorkout').checked = !!e.doneWorkout;
+  el('doneFood').checked = !!e.doneFood;
+  el('doneSteps').checked = !!e.doneSteps;
+  el('noSugar').checked = !!e.noSugar;
+  renderTodayPlan(); renderMeals(); renderWater(); updateSummary(); renderWorkouts();
+}
+
+function saveEntry(){
+  var d = val('date') || today();
+  var total = mealTotals(d);
+  var e = {
+    date:d,
+    weight:num(val('weight')),
+    steps:num(val('steps')),
+    sleep:num(val('sleep')),
+    workout:val('workout'),
+    doneWorkout:el('doneWorkout').checked,
+    doneFood:el('doneFood').checked,
+    doneSteps:el('doneSteps').checked,
+    noSugar:el('noSugar').checked,
+    note:val('note'),
+    calories:Math.round(total.kcal),
+    protein:round1(total.p),
+    fat:round1(total.f),
+    carbs:round1(total.c),
+    water:dayWater(d)
+  };
+  entries = entries.filter(function(x){ return x.date !== d; });
+  entries.push(e);
+  entries.sort(function(a,b){ return a.date.localeCompare(b.date); });
+  saveStorage();
+  updateAll();
+  setText('saveStatus', 'Сохранено: ' + new Date().toLocaleTimeString());
+  alert('День сохранён');
+}
+
+function renderFoodSearch(){
+  var q = (val('foodSearch') || '').toLowerCase();
+  var list = foods.filter(function(f){ return !q || f.name.toLowerCase().indexOf(q) !== -1; }).slice(0,50);
+  el('foodResults').innerHTML = list.map(function(f){
+    var idx = foods.indexOf(f);
+    var on = favoriteFoods.indexOf(f.name) !== -1;
+    return '<div class="food-item" data-food-idx="'+idx+'"><div><b>'+f.name+'</b><br><span class="small">'+f.kcal+' ккал / 100 г • ' + macroLine(f) + '</span></div><div class="food-actions"><button type="button" class="favorite-star '+(on?'on':'')+'" data-fav="'+f.name+'">'+(on?'★':'☆')+'</button><div class="pill">+</div></div></div>';
+  }).join('');
+  Array.prototype.forEach.call(el('foodResults').querySelectorAll('.food-item'), function(node){
+    node.addEventListener('click', function(e){
+      if(e.target && e.target.classList.contains('favorite-star')) return;
+      askFoodGrams(parseInt(node.getAttribute('data-food-idx'),10));
+    });
+  });
+  Array.prototype.forEach.call(el('foodResults').querySelectorAll('.favorite-star'), function(btn){
+    btn.addEventListener('click', function(e){ e.stopPropagation(); toggleFavorite(btn.getAttribute('data-fav')); });
+  });
+  renderFavoriteFoods();
+}
+
+function askFoodGrams(i){
+  var grams = parseFloat(prompt('Сколько грамм?', '100'));
+  if(!grams || grams <= 0) return;
+  var f = normalizeFood(foods[i]);
+  addMeal({name:f.name, grams:grams, kcal:Math.round(f.kcal*grams/100), p:round1(f.p*grams/100), f:round1(f.f*grams/100), c:round1(f.c*grams/100), meal:val('mealType')});
+}
+
+function addCustomFood(){
+  var name = val('customName') || 'Продукт';
+  var grams = num(val('customGrams')) || 100;
+  var kcal100 = num(val('customKcal100')) || 0;
+  var p100 = num(val('customProtein100')) || 0;
+  var f100 = num(val('customFat100')) || 0;
+  var c100 = num(val('customCarbs100')) || 0;
+  addMeal({name:name, grams:grams, kcal:Math.round(kcal100*grams/100), p:round1(p100*grams/100), f:round1(f100*grams/100), c:round1(c100*grams/100), meal:val('mealType')});
+  ['customName','customGrams','customKcal100','customProtein100','customFat100','customCarbs100'].forEach(function(id){ setVal(id,''); });
+}
+
+function addMeal(m){
+  var d = val('date') || today();
+  if(!meals[d]) meals[d] = [];
+  m.p = round1(m.p || 0); m.f = round1(m.f || 0); m.c = round1(m.c || 0); meals[d].push(m);
+  saveStorage();
+  renderMeals(); updateSummary();
+}
+
+function removeMeal(idx){
+  var d = val('date') || today();
+  if(meals[d]) meals[d].splice(idx,1);
+  saveStorage();
+  renderMeals(); updateSummary();
+}
+
+function clearMealsToday(){
+  var d = val('date') || today();
+  if(confirm('Очистить еду за день?')){
+    meals[d] = [];
+    saveStorage(); renderMeals(); updateSummary();
+  }
+}
+
+function renderMeals(){
+  var d = val('date') || today();
+  var arr = dayMeals(d);
+  var total = mealTotals(d);
+  var html = '<p><b>'+Math.round(total.kcal)+'</b> ккал • Б <b>'+round1(total.p)+'</b> г • Ж <b>'+round1(total.f)+'</b> г • У <b>'+round1(total.c)+'</b> г</p>';
+  if(arr.length){
+    html += arr.map(function(m,i){
+      return '<div class="meal-card"><div class="meal-head"><div><b>'+m.meal+'</b>: '+m.name+'</div><span class="pill">'+m.grams+' г</span></div><div class="small">'+m.kcal+' ккал</div><div class="meal-macros"><span class="meal-chip">Б '+round1(m.p)+' г</span><span class="meal-chip">Ж '+round1(m.f)+' г</span><span class="meal-chip">У '+round1(m.c)+' г</span></div><button type="button" class="secondary remove-meal" data-idx="'+i+'" style="margin-top:10px">Удалить</button></div>';
+    }).join('');
+  } else {
+    html += '<p class="small">Еда ещё не добавлена.</p>';
+  }
+  el('mealsList').innerHTML = html;
+  Array.prototype.forEach.call(el('mealsList').querySelectorAll('.remove-meal'), function(btn){
+    btn.addEventListener('click', function(){ removeMeal(parseInt(btn.getAttribute('data-idx'),10)); });
+  });
+}
+
+
+
+function findFoodByName(name){
+  var lower = (name || '').toLowerCase();
+  return foods.find(function(f){ return f.name.toLowerCase() === lower; }) || null;
+}
+function foodToMeal(food, grams, mealType){
+  food = normalizeFood(food);
+  return {name:food.name, grams:grams, kcal:Math.round(food.kcal*grams/100), p:round1(food.p*grams/100), f:round1(food.f*grams/100), c:round1(food.c*grams/100), meal:mealType || val('mealType')};
+}
+function toggleFavorite(name){
+  var i = favoriteFoods.indexOf(name);
+  if(i >= 0) favoriteFoods.splice(i,1); else favoriteFoods.unshift(name);
+  saveStorage();
+  renderFoodSearch();
+  renderFavoriteFoods();
+}
+function renderFavoriteFoods(){
+  if(!el('favoriteFoods')) return;
+  if(!favoriteFoods.length){
+    el('favoriteFoods').innerHTML = '<p class="small">Нажимай ☆ рядом с продуктом, чтобы добавить его сюда.</p>';
+    return;
+  }
+  el('favoriteFoods').innerHTML = '<div class="quick-grid">' + favoriteFoods.slice(0,12).map(function(name){
+    var f = findFoodByName(name);
+    if(!f) return '';
+    return '<button type="button" class="quick-btn fav-add" data-name="'+f.name+'"><b>'+f.name+'</b><span class="small">'+f.kcal+' ккал • '+macroLine(f)+'</span></button>';
+  }).join('') + '</div>';
+  Array.prototype.forEach.call(el('favoriteFoods').querySelectorAll('.fav-add'), function(btn){
+    btn.addEventListener('click', function(){
+      var f = findFoodByName(btn.getAttribute('data-name'));
+      if(f) askFoodGrams(foods.indexOf(f));
+    });
+  });
+}
+function addTemplateToToday(template){
+  if(!template || !template.items) return;
+  template.items.forEach(function(it){
+    var f = findFoodByName(it.name);
+    if(f) addMeal(foodToMeal(f, it.grams || 100, it.meal || val('mealType')));
+  });
+  renderMeals(); updateSummary();
+}
+function renderMealTemplates(){
+  if(!el('mealTemplates')) return;
+  var templates = builtInMealTemplates.concat(customMealTemplates || []);
+  el('mealTemplates').innerHTML = templates.map(function(t,idx){
+    return '<div class="template-card"><h4>'+t.name+'</h4><div class="template-items">'+t.items.map(function(i){return i.name+' — '+i.grams+' г';}).join('<br>')+'</div><button type="button" class="secondary add-template" data-idx="'+idx+'" style="margin-top:8px">Добавить шаблон</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(el('mealTemplates').querySelectorAll('.add-template'), function(btn){
+    btn.addEventListener('click', function(){
+      var templates = builtInMealTemplates.concat(customMealTemplates || []);
+      addTemplateToToday(templates[parseInt(btn.getAttribute('data-idx'),10)]);
+    });
+  });
+}
+function copyYesterdayMeals(){
+  var d = val('date') || today();
+  var dt = new Date(d + 'T12:00:00');
+  dt.setDate(dt.getDate() - 1);
+  var y = dt.toISOString().slice(0,10);
+  if(!meals[y] || !meals[y].length){ alert('За вчера нет еды для копирования'); return; }
+  meals[d] = (meals[d] || []).concat(JSON.parse(JSON.stringify(meals[y])));
+  saveStorage();
+  renderMeals(); updateSummary();
+  alert('Еда за вчера скопирована');
+}
+function saveTodayAsTemplate(){
+  var d = val('date') || today();
+  var arr = dayMeals(d);
+  if(!arr.length){ alert('Сначала добавь еду за день'); return; }
+  var name = prompt('Название шаблона', 'Мой день ' + d);
+  if(!name) return;
+  customMealTemplates.unshift({name:name, items:arr.map(function(m){ return {name:m.name, grams:m.grams, meal:m.meal}; })});
+  saveStorage();
+  renderMealTemplates();
+  alert('Шаблон сохранён');
+}
+function calcStreak(){
+  var set = {};
+  entries.forEach(function(e){ set[e.date] = true; });
+  var d = new Date(today() + 'T12:00:00');
+  var count = 0;
+  while(set[d.toISOString().slice(0,10)]){
+    count++;
+    d.setDate(d.getDate()-1);
+  }
+  return count;
+}
+function averageWeight(days){
+  var arr = entries.filter(function(e){ return e.weight; }).slice(-days);
+  if(!arr.length) return null;
+  return arr.reduce(function(a,e){ return a + e.weight; },0) / arr.length;
+}
+function weekPace(){
+  var arr = entries.filter(function(e){ return e.weight; });
+  if(arr.length < 8) return null;
+  var last = arr.slice(-7).reduce(function(a,e){ return a+e.weight; },0) / Math.min(7, arr.slice(-7).length);
+  var prev = arr.slice(-14,-7).reduce(function(a,e){ return a+e.weight; },0) / Math.min(7, arr.slice(-14,-7).length);
+  if(!prev) return null;
+  return last - prev;
+}
+function renderPremiumAnalytics(){
+  setText('streakDays', calcStreak() + ' дней');
+  var avg = averageWeight(7);
+  setText('avgWeight7', avg ? avg.toFixed(1) + ' кг' : '—');
+  var pace = weekPace();
+  setText('weekPace', pace == null ? '—' : (pace > 0 ? '+' : '') + pace.toFixed(1) + ' кг');
+}
+function saveMeasurement(){
+  var d = val('measureDate') || today();
+  var m = {date:d, waist:num(val('waist')), chest:num(val('chest')), hips:num(val('hips')), arm:num(val('arm')), thigh:num(val('thigh')), note:val('measureNote')};
+  measurements = measurements.filter(function(x){ return x.date !== d; });
+  measurements.push(m);
+  measurements.sort(function(a,b){ return a.date.localeCompare(b.date); });
+  saveStorage();
+  renderMeasurements();
+  renderCharts();
+  alert('Замеры сохранены');
+}
+function loadMeasureDate(d){
+  setVal('measureDate', d || today());
+  var m = measurements.find(function(x){ return x.date === (d || today()); }) || {};
+  ['waist','chest','hips','arm','thigh','measureNote'].forEach(function(id){ setVal(id, m[id] != null ? m[id] : ''); });
+}
+function renderMeasurements(){
+  if(!el('measureTable')) return;
+  if(!val('measureDate')) loadMeasureDate(today());
+  var h = '<tr><th>Дата</th><th>Талия</th><th>Грудь</th><th>Бёдра</th><th>Рука</th><th>Бедро</th><th></th></tr>';
+  h += measurements.slice().reverse().map(function(m){
+    return '<tr><td>'+m.date+'</td><td>'+(m.waist||'')+'</td><td>'+(m.chest||'')+'</td><td>'+(m.hips||'')+'</td><td>'+(m.arm||'')+'</td><td>'+(m.thigh||'')+'</td><td><button type="button" class="secondary open-measure" data-d="'+m.date+'">Открыть</button></td></tr>';
+  }).join('');
+  el('measureTable').innerHTML = h;
+  Array.prototype.forEach.call(el('measureTable').querySelectorAll('.open-measure'), function(btn){
+    btn.addEventListener('click', function(){ loadMeasureDate(btn.getAttribute('data-d')); });
+  });
+}
+
+
+function addProductToDatabase(product){
+  if(!product || !product.name) return;
+  product = normalizeFood(product);
+  var exists = foods.some(function(f){ return f.name.toLowerCase() === product.name.toLowerCase(); });
+  if(!exists){
+    foods.push(product);
+    userProducts.push(product);
+    saveStorage();
+    renderFoodSearch();
+  }
+}
+
+function setBarcodeStatus(txt){
+  var node = el('barcodeStatus');
+  if(node) node.textContent = txt;
+}
+
+async function lookupBarcode(){
+  var code = (val('barcodeInput') || '').trim();
+  if(!code){ setBarcodeStatus('Введите или отсканируйте код товара.'); return; }
+  setBarcodeStatus('Ищу товар по коду ' + code + '...');
+  try{
+    var url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,product_name_ru,brands,nutriments,quantity';
+    var res = await fetch(url);
+    var data = await res.json();
+    if(!data || data.status !== 1 || !data.product){
+      setBarcodeStatus('Товар не найден. Можно добавить вручную по данным с упаковки.');
+      return;
+    }
+    var p = data.product;
+    var n = p.nutriments || {};
+    var name = p.product_name_ru || p.product_name || ('Товар ' + code);
+    var kcal = n['energy-kcal_100g'] || (n['energy_100g'] ? Math.round(n['energy_100g'] / 4.184) : 0);
+    var prot = n['proteins_100g'] || 0;
+    var fat = n['fat_100g'] || 0;
+    var carbs = n['carbohydrates_100g'] || 0;
+    var product = normalizeFood({name:name, kcal:Math.round(kcal || 0), p:Math.round((prot || 0)*10)/10, f:Math.round((fat || 0)*10)/10, c:Math.round((carbs || 0)*10)/10, barcode:code});
+    addProductToDatabase(product);
+    setBarcodeStatus('Найдено: ' + product.name + ' — ' + product.kcal + ' ккал, ' + macroLine(product) + ' / 100 г. Добавлено в базу.');
+    setVal('foodSearch', product.name);
+    renderFoodSearch();
+  }catch(err){
+    setBarcodeStatus('Не удалось найти товар. Нужен интернет. Ошибка: ' + err.message);
+  }
+}
+
+var scanStream = null;
+var scanTimer = null;
+var detector = null;
+
+
+var zxingReader = null;
+var zxingControls = null;
+
+async function startScan(){
+  setBarcodeStatus('');
+  var video = el('barcodeVideo');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setBarcodeStatus('Камера недоступна. Открой сайт по HTTPS в Safari или введи код вручную.');
+    return;
+  }
+
+  video.style.display = 'block';
+
+  // Preferred scanner: ZXing library. Works in more browsers than native BarcodeDetector.
+  if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader){
+    try{
+      zxingReader = new ZXingBrowser.BrowserMultiFormatReader();
+      zxingControls = await zxingReader.decodeFromVideoDevice(null, video, function(result, err, controls){
+        if(result){
+          var code = result.getText();
+          setVal('barcodeInput', code);
+          setBarcodeStatus('Код найден: ' + code);
+          stopScan();
+          lookupBarcode();
+        }
+      });
+      setBarcodeStatus('Камера открыта. Наведи на штрих-код. Если не считывает — введи код вручную.');
+      return;
+    }catch(err){
+      setBarcodeStatus('ZXing не открыл камеру: ' + err.message + '. Пробую встроенный сканер...');
+    }
+  }
+
+  // Fallback: native BarcodeDetector where available.
+  if('BarcodeDetector' in window){
+    try{
+      var formats = ['ean_13','ean_8','upc_a','upc_e','qr_code','code_128'];
+      detector = new BarcodeDetector({formats:formats});
+      scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+      video.srcObject = scanStream;
+      await video.play();
+      setBarcodeStatus('Наведи камеру на штрих-код или QR.');
+      scanTimer = setInterval(async function(){
+        try{
+          var codes = await detector.detect(video);
+          if(codes && codes.length){
+            var raw = codes[0].rawValue || '';
+            setVal('barcodeInput', raw);
+            setBarcodeStatus('Код найден: ' + raw);
+            stopScan();
+            lookupBarcode();
+          }
+        }catch(e){}
+      }, 600);
+      return;
+    }catch(err2){
+      setBarcodeStatus('Камера не открылась: ' + err2.message + '. Введи штрих-код вручную.');
+      video.style.display = 'none';
+      return;
+    }
+  }
+
+  setBarcodeStatus('Сканер в этом браузере не поддерживается. Введи штрих-код вручную.');
+  video.style.display = 'none';
+}
+
+function stopScan(){
+  try{
+    if(zxingControls && zxingControls.stop) zxingControls.stop();
+  }catch(e){}
+  zxingControls = null;
+  try{
+    if(zxingReader && zxingReader.reset) zxingReader.reset();
+  }catch(e){}
+  zxingReader = null;
+
+  if(scanTimer){ clearInterval(scanTimer); scanTimer = null; }
+  if(scanStream){
+    scanStream.getTracks().forEach(function(t){ t.stop(); });
+    scanStream = null;
+  }
+  var video = el('barcodeVideo');
+  if(video){ video.pause(); video.srcObject = null; video.style.display = 'none'; }
+}
+
+
+
+function previewFoodPhoto(ev){
+  var file = ev.target.files[0];
+  if(!file) return;
+  var url = URL.createObjectURL(file);
+  el('photoPreview').src = url;
+  el('photoPreview').style.display = 'block';
+}
+
+function renderWater(){
+  var d = val('date') || today();
+  var cups = Math.max(1, Math.ceil(settings.goalWater / 0.25));
+  var drank = Math.round(dayWater(d) / 0.25);
+  el('waterCups').innerHTML = '';
+  for(var i=1; i<=cups; i++){
+    var div = document.createElement('div');
+    div.className = 'cup' + (i <= drank ? ' on' : '');
+    div.textContent = '💧';
+    div.setAttribute('data-cup', i);
+    div.addEventListener('click', function(){
+      var cup = parseInt(this.getAttribute('data-cup'),10);
+      var current = Math.round(dayWater(d) / 0.25);
+      water[d] = (cup <= current ? cup - 1 : cup) * 0.25;
+      saveStorage(); renderWater(); updateSummary();
+    });
+    el('waterCups').appendChild(div);
+  }
+  setText('waterBig', dayWater(d).toFixed(2) + ' л');
+  setWidth('waterBigBar', dayWater(d) / settings.goalWater * 100);
+}
+
+function addWaterCup(){
+  var d = val('date') || today();
+  water[d] = Math.round((dayWater(d) + 0.25) * 100) / 100;
+  saveStorage(); renderWater(); updateSummary();
+}
+function removeWaterCup(){
+  var d = val('date') || today();
+  water[d] = Math.max(0, Math.round((dayWater(d) - 0.25) * 100) / 100);
+  saveStorage(); renderWater(); updateSummary();
+}
+function resetWater(){
+  var d = val('date') || today();
+  water[d] = 0;
+  saveStorage(); renderWater(); updateSummary();
+}
+
+function score(e){
+  var s = 0;
+  if(e.doneWorkout) s++;
+  if(e.doneFood) s++;
+  if(e.doneSteps || (e.steps && e.steps >= settings.goalSteps)) s++;
+  if(e.noSugar) s++;
+  return Math.round(s / 4 * 100);
+}
+
+function updateSummary(){
+  var d = val('date') || today();
+  var t = mealTotals(d);
+  var w = dayWater(d);
+  setText('todayCalories', Math.round(t.kcal));
+  setText('todayProtein', round1(t.p));
+  setText('todayFat', round1(t.f));
+  setText('todayCarbs', round1(t.c));
+  setText('todayWater', w.toFixed(2));
+  setText('goalCaloriesText', settings.goalCalories);
+  setText('goalProteinText', settings.goalProtein);
+  setText('goalFatText', settings.goalFat);
+  setText('goalCarbsText', settings.goalCarbs);
+  setText('goalWaterText', settings.goalWater);
+  setWidth('calBar', t.kcal / settings.goalCalories * 100);
+  setWidth('proteinBar', t.p / settings.goalProtein * 100);
+  setWidth('fatBar', t.f / settings.goalFat * 100);
+  setWidth('carbsBar', t.c / settings.goalCarbs * 100);
+  setWidth('waterBar', w / settings.goalWater * 100);
+  setText('heroKcal', Math.round(t.kcal));
+  setText('heroProtein', round1(t.p) + ' г');
+  setText('heroFat', round1(t.f) + ' г');
+  setText('heroCarbs', round1(t.c) + ' г');
+  updateCoachTip(t, w);
+}
+
+function updateCoachTip(total, waterNow){
+  var tips = [];
+  if(total.p < settings.goalProtein * 0.75) tips.push('добери белок: курица, творог, яйца, йогурт, рыба');
+  if(total.kcal > settings.goalCalories * 1.05) tips.push('сегодня калории уже высокие — дальше лучше сделать акцент на лёгкий белок и овощи');
+  if(total.c > settings.goalCarbs * 1.1) tips.push('углеводы уже близко к максимуму — на оставшиеся приёмы пищи лучше взять белок и овощи');
+  if(total.f > settings.goalFat * 1.1) tips.push('жиров многовато — уменьши масла, сыр, орехи и соусы');
+  if(waterNow < settings.goalWater * 0.6) tips.push('не забудь про воду');
+  if(!tips.length) tips.push('ты хорошо держишь план — продолжай в том же темпе');
+  setText('smartHint', 'Сегодня: ' + tips[0] + '.');
+}
+
+function updateMetrics(){
+  var ww = entries.filter(function(e){ return e.weight; }).sort(function(a,b){ return a.date.localeCompare(b.date); });
+  var cur = ww.length ? ww[ww.length-1].weight : settings.startWeight;
+  setText('currentWeight', cur.toFixed(1) + ' кг');
+  setText('lostWeight', Math.max(0, settings.startWeight - cur).toFixed(1) + ' кг');
+  setText('toGoal', Math.max(0, cur - settings.goalWeight).toFixed(1) + ' кг');
+  var last = entries.slice(-7);
+  var avg = last.length ? Math.round(last.reduce(function(a,e){ return a + score(e); },0) / last.length) : 0;
+  setText('weekScore', avg + '%');
+  setWidth('weekBar', avg);
+  renderPremiumAnalytics();
+}
+
+function renderHistory(){
+  var html = '<tr><th>Дата</th><th>Вес</th><th>Ккал</th><th>Белок</th><th class="history-fat">Жиры</th><th class="history-carb">Углеводы</th><th>Вода</th><th>Шаги</th><th>Тренировка</th><th>%</th><th></th></tr>';
+  html += entries.slice().reverse().map(function(e){
+    return '<tr><td>'+e.date+'</td><td>'+(e.weight ?? '')+'</td><td>'+(e.calories ?? '')+'</td><td>'+(e.protein ?? '')+'</td><td>'+(e.fat ?? '')+'</td><td>'+(e.carbs ?? '')+'</td><td>'+(e.water ?? '')+'</td><td>'+(e.steps ?? '')+'</td><td>'+(e.workout || '')+'</td><td>'+score(e)+'</td><td><button type="button" class="secondary open-entry" data-date="'+e.date+'">Открыть</button></td></tr>';
+  }).join('');
+  el('historyTable').innerHTML = html;
+  Array.prototype.forEach.call(el('historyTable').querySelectorAll('.open-entry'), function(btn){
+    btn.addEventListener('click', function(){ loadDate(btn.getAttribute('data-date')); switchTab('today'); });
+  });
+}
+
+function drawChart(canvasId, title, series){
+  var c = el(canvasId);
+  if(!c) return;
+  var ctx = c.getContext('2d');
+  var w = c.width, h = c.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#07111f'; ctx.fillRect(0,0,w,h);
+  var left=55, right=w-18, top=28, bottom=h-36;
+  var values = [];
+  series.forEach(function(s){ s.data.forEach(function(v){ if(v!=null && !isNaN(v)) values.push(v); }); });
+  ctx.fillStyle = '#9ca3af'; ctx.font = '13px system-ui'; ctx.fillText(title, 14, 18);
+  if(values.length === 0){ ctx.fillText('Нет данных', 60, 140); return; }
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  if(min === max){ min -= 1; max += 1; }
+  var pad = (max - min) * 0.1;
+  min -= pad; max += pad;
+  function xAt(i,len){ return len <= 1 ? left : left + i*(right-left)/(len-1); }
+  function yAt(v){ return bottom - (v-min)*(bottom-top)/(max-min); }
+  ctx.strokeStyle = '#263248'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+  for(var i=0;i<5;i++){
+    var valTick = min + (max-min)*i/4;
+    var y = bottom - (bottom-top)*i/4;
+    ctx.strokeStyle = '#263248';
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+    ctx.fillStyle = '#9ca3af'; ctx.font = '12px system-ui';
+    ctx.fillText((Math.round(valTick*10)/10).toString(), 6, y+4);
+  }
+  var colors = ['#38bdf8','#22c55e','#f59e0b','#ef4444'];
+  series.forEach(function(s,si){
+    var color = colors[si % colors.length];
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    var started = false, lastPoint=null;
+    s.data.forEach(function(v,i){
+      if(v==null || isNaN(v)) return;
+      var x=xAt(i,s.data.length), y=yAt(v);
+      if(!started){ ctx.moveTo(x,y); started=true; } else { ctx.lineTo(x,y); }
+      lastPoint = {x:x,y:y,v:v};
+    });
+    ctx.stroke();
+    s.data.forEach(function(v,i){
+      if(v==null || isNaN(v)) return;
+      var x=xAt(i,s.data.length), y=yAt(v);
+      ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill();
+    });
+    if(lastPoint){
+      ctx.fillStyle = color; ctx.font = '12px system-ui';
+      ctx.fillText((Math.round(lastPoint.v*10)/10).toString(), Math.min(right-30,lastPoint.x+6), Math.max(top+12,lastPoint.y-8));
+    }
+  });
+  var labels = entries.map(function(e){ return e.date.slice(5); });
+  if(labels.length){
+    var idxs = [0, Math.floor((labels.length-1)/2), labels.length-1].filter(function(v,i,a){ return a.indexOf(v)===i; });
+    ctx.fillStyle = '#9ca3af'; ctx.font = '12px system-ui';
+    idxs.forEach(function(i){ ctx.fillText(labels[i], xAt(i, labels.length)-12, h-12); });
+  }
+}
+
+function renderCharts(){
+  var labels = entries.map(function(e){ return e.date; });
+  drawChart('weightChart','Вес', [{name:'Вес', data:entries.map(function(e){ return e.weight; })}]);
+  drawChart('calChart','Калории', [{name:'Ккал', data:entries.map(function(e){ return e.calories; })}]);
+  drawChart('proteinWaterChart','Белок и вода', [
+    {name:'Белок', data:entries.map(function(e){ return e.protein; })},
+    {name:'Вода x50', data:entries.map(function(e){ return e.water != null ? e.water*50 : null; })}
+  ]);
+  drawChart('scoreChart','Выполнение %', [{name:'%', data:entries.map(score)}]);
+  drawChart('waistChart','Талия', [{name:'Талия', data:measurements.map(function(m){ return m.waist; })}]);
+}
+
+function getWorkoutLevel(title){
+  var fallback = el('workoutLevelFilter') ? val('workoutLevelFilter') : 'Средний';
+  return workoutLevels[title] || fallback || 'Средний';
+}
+function setWorkoutLevel(title, level){
+  workoutLevels[title] = level;
+  saveStorage();
+  renderWorkouts();
+}
+function workoutExercises(w, level){
+  if(level === 'Новичок') return w.beginner || w.standard || [];
+  if(level === 'Высокий') return w.advanced || w.standard || [];
+  return w.medium || w.standard || [];
+}
+function workoutDuration(level){
+  if(level === 'Новичок') return '15–20 мин';
+  if(level === 'Высокий') return '40–55 мин';
+  return '25–35 мин';
+}
+function workoutCheckKey(date, title, level){
+  return date + '||' + title + '||' + level;
+}
+function renderWorkouts(){
+  var f = val('workoutFilter');
+  var q = (val('workoutSearch') || '').toLowerCase();
+  var d = val('date') || today();
+  var arr = workouts.filter(function(w){
+    var text = (w.title + ' ' + w.type + ' ' + (w.tags||[]).join(' ') + ' ' + (w.beginner||[]).join(' ') + ' ' + (w.medium||[]).join(' ') + ' ' + (w.advanced||[]).join(' ')).toLowerCase();
+    return (f === 'Все' || w.type === f) && (!q || text.indexOf(q) !== -1);
+  });
+  el('workoutLibrary').innerHTML = arr.map(function(w){
+    var level = getWorkoutLevel(w.title);
+    var ex = workoutExercises(w, level);
+    var key = workoutCheckKey(d, w.title, level);
+    var checks = workoutChecks[key] || [];
+    var done = checks.filter(Boolean).length;
+    return '<div class="wcard">'
+      + '<div class="whead"><div class="wicon">'+(w.icon || '🏋️')+'</div><div style="flex:1"><div class="wtopline"><h3 style="margin:0">'+w.title+'</h3><span class="pill">'+w.type+'</span></div><div>'+(w.tags||[]).map(function(t){return '<span class="tag">'+t+'</span>';}).join('')+'</div><div class="wmeta">'+(w.desc||'')+'</div></div></div>'
+      + '<div class="level-switch"><button type="button" class="level-btn'+(level==='Новичок'?' active':'')+'" data-title="'+w.title+'" data-level="Новичок">Новичок</button><button type="button" class="level-btn'+(level==='Средний'?' active':'')+'" data-title="'+w.title+'" data-level="Средний">Средний</button><button type="button" class="level-btn'+(level==='Высокий'?' active':'')+'" data-title="'+w.title+'" data-level="Высокий">Высокий</button><span class="pill duration-badge">'+workoutDuration(level)+'</span><span class="pill">Сделано '+done+'/'+ex.length+'</span></div>'
+      + '<div class="exercise-list">'
+      + ex.map(function(x,i){ var checked = !!checks[i]; return '<label class="exercise-row'+(checked?' done':'')+'"><input type="checkbox" class="exercise-check" data-title="'+w.title+'" data-level="'+level+'" data-idx="'+i+'" '+(checked?'checked':'')+'><span>'+x+'<small>'+level+' · '+workoutDuration(level)+'</small></span></label>'; }).join('')
+      + '</div>'
+      + '<div class="work-actions"><button type="button" class="select-workout" data-title="'+w.title+'">Поставить на сегодня</button><button type="button" class="secondary edit-workout" data-title="'+w.title+'">Редактировать</button><button type="button" class="secondary open-video" data-url="'+(w.video||'')+'">Видеоурок</button></div>'
+      + '<div class="workout-note">Совет: если уровень закрывается легко 2 тренировки подряд — переходи на следующий или добавь вес.</div>'
+      + '</div>';
+  }).join('');
+  Array.prototype.forEach.call(el('workoutLibrary').querySelectorAll('.select-workout'), function(btn){
+    btn.addEventListener('click', function(){ el('workout').value = btn.getAttribute('data-title'); switchTab('today'); });
+  });
+  Array.prototype.forEach.call(el('workoutLibrary').querySelectorAll('.edit-workout'), function(btn){
+    btn.addEventListener('click', function(){ loadWorkoutEditor(btn.getAttribute('data-title')); window.scrollTo(0, el('editWorkoutSelect').getBoundingClientRect().top + window.scrollY - 120); });
+  });
+  Array.prototype.forEach.call(el('workoutLibrary').querySelectorAll('.level-btn'), function(btn){
+    btn.addEventListener('click', function(){ setWorkoutLevel(btn.getAttribute('data-title'), btn.getAttribute('data-level')); });
+  });
+  Array.prototype.forEach.call(el('workoutLibrary').querySelectorAll('.exercise-check'), function(box){
+    box.addEventListener('change', function(){
+      var title = box.getAttribute('data-title');
+      var level = box.getAttribute('data-level');
+      var idx = parseInt(box.getAttribute('data-idx'), 10);
+      var key = workoutCheckKey(d, title, level);
+      var arr = workoutChecks[key] || [];
+      arr[idx] = box.checked;
+      workoutChecks[key] = arr;
+      saveStorage();
+      renderWorkouts();
+    });
+  });
+  Array.prototype.forEach.call(el('workoutLibrary').querySelectorAll('.open-video'), function(btn){
+    btn.addEventListener('click', function(){ var url = btn.getAttribute('data-url'); if(url) window.open(url, '_blank'); });
+  });
+}
+function renderWorkoutEditorOptions(){
+  if(!el('editWorkoutSelect')) return;
+  el('editWorkoutSelect').innerHTML = workouts.map(function(w){ return '<option>'+w.title+'</option>'; }).join('');
+}
+function loadWorkoutEditor(title){
+  renderWorkoutEditorOptions();
+  var w = workouts.find(function(x){ return x.title === title; }) || workouts[0];
+  if(!w) return;
+  setVal('editWorkoutSelect', w.title);
+  setVal('editWorkoutTitle', w.title);
+  setVal('editWorkoutType', w.type || 'Гантели');
+  setVal('editWorkoutIcon', w.icon || '🏋️');
+  setVal('editWorkoutDesc', w.desc || '');
+  setVal('editBeginner', (w.beginner || []).join('\n'));
+  setVal('editMedium', (w.medium || w.standard || []).join('\n'));
+  setVal('editAdvanced', (w.advanced || []).join('\n'));
+}
+function saveWorkoutEdit(){
+  var oldTitle = val('editWorkoutSelect');
+  var title = val('editWorkoutTitle') || oldTitle || 'Моя тренировка';
+  var w = {
+    title:title,
+    type:val('editWorkoutType') || 'Гантели',
+    icon:val('editWorkoutIcon') || '🏋️',
+    desc:val('editWorkoutDesc') || '',
+    tags:[val('editWorkoutType') || 'Гантели','своя программа'],
+    beginner:val('editBeginner').split('\n').map(function(x){ return x.trim(); }).filter(Boolean),
+    medium:val('editMedium').split('\n').map(function(x){ return x.trim(); }).filter(Boolean),
+    advanced:val('editAdvanced').split('\n').map(function(x){ return x.trim(); }).filter(Boolean),
+    video:'https://www.youtube.com/results?search_query=' + encodeURIComponent((val('editWorkoutType') || '') + ' workout technique')
+  };
+  var idx = workouts.findIndex(function(x){ return x.title === oldTitle; });
+  if(idx >= 0) workouts[idx] = w; else workouts.push(w);
+  customWorkouts = workouts.filter(function(x){ return !baseWorkoutTitles[x.title]; });
+  workoutNames = ['Нет'].concat(workouts.map(function(x){ return x.title; }));
+  saveStorage();
+  initSelects();
+  renderWorkoutEditorOptions();
+  renderWorkouts();
+  alert('Тренировка сохранена');
+}
+function newWorkout(){
+  var title = 'Моя тренировка ' + (customWorkouts.length + 1);
+  var w = {title:title,type:'Гантели',icon:'✨',desc:'Своя программа',tags:['своя программа'],beginner:['Разминка 5 мин','Упражнение 1 2×10'],medium:['Разминка 5 мин','Упражнение 1 3×12','Упражнение 2 3×12'],advanced:['Разминка 7 мин','Упражнение 1 4×12','Упражнение 2 4×12','Заминка 5 мин'],video:'https://www.youtube.com/results?search_query=workout+technique'};
+  workouts.push(w);
+  customWorkouts.push(w);
+  workoutNames = ['Нет'].concat(workouts.map(function(x){ return x.title; }));
+  saveStorage();
+  initSelects();
+  loadWorkoutEditor(title);
+  renderWorkouts();
+}
+
+function loadSettings(){
+  Object.keys(defaultSettings).forEach(function(k){ setVal(k, settings[k]); });
+  if(el('workoutLevelFilter')) el('workoutLevelFilter').value = settings.workoutLevelDefault || 'Средний';
+}
+function saveSettings(){
+  Object.keys(defaultSettings).forEach(function(k){ var v = num(val(k)); if(v !== null) settings[k] = v; });
+  if(el('workoutLevelFilter')) settings.workoutLevelDefault = val('workoutLevelFilter');
+  saveStorage(); renderWater(); updateSummary(); updateMetrics(); loadSettings(); renderWorkouts();
+  alert('Настройки сохранены');
+}
+
+function exportData(){
+  var blob = new Blob([JSON.stringify({settings:settings, entries:entries, meals:meals, water:water, userProducts:userProducts, workoutChecks:workoutChecks, workoutLevels:workoutLevels, favoriteFoods:favoriteFoods, customMealTemplates:customMealTemplates, measurements:measurements, customWorkouts:customWorkouts}, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fit-tracker-pro-v2-data.json';
+  a.click();
+}
+
+function importDataFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      if(data.settings) settings = Object.assign({}, settings, data.settings);
+      if(Array.isArray(data.entries)) entries = data.entries;
+      if(data.meals) meals = data.meals;
+      if(data.water) water = data.water;
+      if(Array.isArray(data.userProducts)){
+        userProducts = data.userProducts.map(normalizeFood);
+        foods = baseFoods.concat(userProducts).map(normalizeFood);
+      }
+      if(data.workoutChecks) workoutChecks = data.workoutChecks;
+      if(data.workoutLevels) workoutLevels = data.workoutLevels;
+      if(Array.isArray(data.favoriteFoods)) favoriteFoods = data.favoriteFoods;
+      if(Array.isArray(data.customMealTemplates)) customMealTemplates = data.customMealTemplates;
+      if(Array.isArray(data.measurements)) measurements = data.measurements;
+      if(Array.isArray(data.customWorkouts)){ customWorkouts = data.customWorkouts; workouts = workouts.filter(function(w){ return baseWorkoutTitles[w.title]; }).concat(customWorkouts); workoutNames = ['Нет'].concat(workouts.map(function(w){ return w.title; })); }
+      saveStorage();
+      renderFoodSearch();
+      loadDate(val('date') || today());
+      updateAll();
+      alert('Данные импортированы');
+    }catch(e){
+      alert('Не удалось импортировать файл: ' + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadReminderICS(){
+  var time = (document.getElementById('reminderTime') && document.getElementById('reminderTime').value) || '21:00';
+  var parts = time.split(':');
+  var hh = parts[0] || '21';
+  var mm = parts[1] || '00';
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth()+1).padStart(2,'0');
+  var d = String(now.getDate()).padStart(2,'0');
+  var dt = '' + y + m + d + 'T' + hh.padStart(2,'0') + mm.padStart(2,'0') + '00';
+  var ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Fit Tracker//Reminder//RU',
+    'BEGIN:VEVENT',
+    'UID:fit-tracker-daily-reminder',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z',
+    'DTSTART:' + dt,
+    'RRULE:FREQ=DAILY',
+    'SUMMARY:Заполнить Fit Tracker',
+    'DESCRIPTION:Отметь вес, воду, еду, шаги и тренировку.',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT10M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Заполни Fit Tracker',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  var blob = new Blob([ics], {type:'text/calendar'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fit-tracker-reminder.ics';
+  a.click();
+}
+
+function enableNotifications(){
+  var status = document.getElementById('notifyStatus');
+  if(!('Notification' in window)){
+    if(status) status.textContent = 'Этот браузер не поддерживает уведомления сайта.';
+    return;
+  }
+  Notification.requestPermission().then(function(permission){
+    if(status) status.textContent = 'Статус уведомлений: ' + permission + '. Уведомления сайта работают только когда сайт открыт.';
+    if(permission === 'granted'){
+      new Notification('Fit Tracker', {body:'Уведомления включены. Надёжнее всё равно добавить .ics в календарь.'});
+    }
+  });
+}
+
+function resetData(){
+  if(confirm('Очистить все данные?')){
+    entries = []; meals = {}; water = {}; userProducts = []; workoutChecks = {}; workoutLevels = {}; favoriteFoods = []; customMealTemplates = []; measurements = []; customWorkouts = []; workouts = workouts.filter(function(w){ return baseWorkoutTitles[w.title]; }); workoutNames = ['Нет'].concat(workouts.map(function(w){ return w.title; })); foods = baseFoods.slice().map(normalizeFood);
+    saveStorage(); updateAll(); renderFoodSearch();
+  }
+}
+function switchTab(id){
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === id); });
+  Array.prototype.forEach.call(document.querySelectorAll('.section'), function(s){ s.classList.toggle('active', s.id === id); });
+  if(id === 'charts') renderCharts();
+}
+
+
+var lastAiFoodResult = null;
+var lastAiImageBase64 = null;
+var lastAiMimeType = null;
+
+function fileToDataURL(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){ resolve(reader.result); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function previewAiFoodPhoto(){
+  var input = el('aiFoodPhoto');
+  var file = input && input.files && input.files[0];
+  if(!file) return;
+  var dataUrl = await fileToDataURL(file);
+  var img = el('aiFoodPreview');
+  if(img){
+    img.src = dataUrl;
+    img.style.display = 'block';
+  }
+  var parts = dataUrl.split(',');
+  lastAiImageBase64 = parts[1] || '';
+  lastAiMimeType = (dataUrl.match(/^data:(.*?);base64,/) || [,'image/jpeg'])[1];
+  setText('aiFoodStatus', 'Фото выбрано. Нажми “Оценить калории по фото”.');
+}
+
+function renderAiResult(result){
+  lastAiFoodResult = result;
+  var box = el('aiFoodResult');
+  if(!box) return;
+  if(!result || !result.items){
+    box.style.display = 'block';
+    box.textContent = 'Не удалось разобрать ответ ИИ.';
+    return;
+  }
+  var total = result.total || {};
+  var html = 'Итого: ' + Math.round(total.kcal || 0) + ' ккал • Б ' + round1(total.protein || 0) + ' • Ж ' + round1(total.fat || 0) + ' • У ' + round1(total.carbs || 0);
+  html += '\nУверенность: ' + (result.confidence || 'примерно');
+  if(result.note) html += '\n\n' + result.note;
+  html += '\n\nПродукты:\n';
+  result.items.forEach(function(i){
+    html += '- ' + i.name + ' ~' + (i.grams || 0) + ' г: ' + Math.round(i.kcal || 0) + ' ккал, Б ' + round1(i.protein || 0) + ', Ж ' + round1(i.fat || 0) + ', У ' + round1(i.carbs || 0) + '\n';
+  });
+  box.style.display = 'block';
+  box.textContent = html;
+}
+
+async function analyzeFoodPhoto(){
+  if(!lastAiImageBase64){
+    await previewAiFoodPhoto();
+  }
+  if(!lastAiImageBase64){
+    setText('aiFoodStatus', 'Сначала выбери или сделай фото еды.');
+    return;
+  }
+  setText('aiFoodStatus', 'ИИ анализирует фото... Это может занять 10–30 секунд.');
+  try{
+    var res = await fetch('/api/analyze-food', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        imageBase64:lastAiImageBase64,
+        mimeType:lastAiMimeType || 'image/jpeg'
+      })
+    });
+    var data = await res.json();
+    if(!res.ok){
+      throw new Error(data && data.error ? data.error : 'Ошибка анализа');
+    }
+    renderAiResult(data);
+    setText('aiFoodStatus', 'Готово. Проверь результат и нажми “Добавить результат в дневник”.');
+  }catch(err){
+    setText('aiFoodStatus', 'Ошибка ИИ-анализа: ' + err.message);
+  }
+}
+
+function addAiResultToDiary(){
+  if(!lastAiFoodResult || !lastAiFoodResult.items || !lastAiFoodResult.items.length){
+    setText('aiFoodStatus', 'Сначала сделай ИИ-анализ фото.');
+    return;
+  }
+  lastAiFoodResult.items.forEach(function(i){
+    addMeal({
+      name:i.name || 'Еда по фото',
+      grams:Number(i.grams || 100),
+      kcal:Math.round(Number(i.kcal || 0)),
+      p:round1(Number(i.protein || 0)),
+      f:round1(Number(i.fat || 0)),
+      c:round1(Number(i.carbs || 0)),
+      meal:val('mealType') || 'Другое'
+    });
+  });
+  setText('aiFoodStatus', 'ИИ-результат добавлен в дневник.');
+  switchTab('food');
+}
+
+
+var lastBarcodeImageBase64 = null;
+var lastBarcodeMimeType = null;
+
+async function previewBarcodePhoto(){
+  var input = el('barcodePhoto');
+  var file = input && input.files && input.files[0];
+  if(!file) return;
+  var dataUrl = await fileToDataURL(file);
+  var img = el('barcodePhotoPreview');
+  if(img){
+    img.src = dataUrl;
+    img.style.display = 'block';
+  }
+  var parts = dataUrl.split(',');
+  lastBarcodeImageBase64 = parts[1] || '';
+  lastBarcodeMimeType = (dataUrl.match(/^data:(.*?);base64,/) || [,'image/jpeg'])[1];
+  setText('barcodePhotoStatus', 'Фото штрих-кода выбрано. Нажми “Распознать штрих-код по фото”.');
+}
+
+async function readBarcodePhoto(){
+  if(!lastBarcodeImageBase64){
+    await previewBarcodePhoto();
+  }
+  if(!lastBarcodeImageBase64){
+    setText('barcodePhotoStatus', 'Сначала сделай фото штрих-кода.');
+    return;
+  }
+  setText('barcodePhotoStatus', 'ИИ читает штрих-код с фото...');
+  try{
+    var res = await fetch('/api/read-barcode', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        imageBase64:lastBarcodeImageBase64,
+        mimeType:lastBarcodeMimeType || 'image/jpeg'
+      })
+    });
+    var data = await res.json();
+    if(!res.ok){
+      throw new Error(data && data.error ? data.error : 'Ошибка распознавания');
+    }
+    if(!data.code){
+      setText('barcodePhotoStatus', 'Код не удалось прочитать. Попробуй фото ближе и ровнее, чтобы цифры/полосы были видны.');
+      return;
+    }
+    setVal('barcodeInput', data.code);
+    setText('barcodePhotoStatus', 'Код распознан: ' + data.code + '. Ищу товар...');
+    lookupBarcode();
+  }catch(err){
+    setText('barcodePhotoStatus', 'Ошибка распознавания штрих-кода: ' + err.message);
+  }
+}
+
+function bindEvents(){
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+    t.addEventListener('click', function(){ switchTab(t.getAttribute('data-tab')); });
+  });
+  on('date', 'change', function(){ loadDate(val('date')); });
+  on('saveDayBtn', 'click', saveEntry);
+  on('planBtn', 'click', fillPlanForToday);
+  on('foodSearch', 'input', renderFoodSearch);
+  if(el('barcodePhoto')) on('barcodePhoto', 'change', previewBarcodePhoto);
+  if(el('readBarcodePhotoBtn')) on('readBarcodePhotoBtn', 'click', readBarcodePhoto);
+  if(el('aiFoodPhoto')) on('aiFoodPhoto', 'change', previewAiFoodPhoto);
+  if(el('analyzeFoodBtn')) on('analyzeFoodBtn', 'click', analyzeFoodPhoto);
+  if(el('addAiResultBtn')) on('addAiResultBtn', 'click', addAiResultToDiary);
+  on('copyYesterdayBtn', 'click', copyYesterdayMeals);
+  on('saveTemplateBtn', 'click', saveTodayAsTemplate);
+  on('addCustomFoodBtn', 'click', addCustomFood);
+  on('lookupBarcodeBtn', 'click', lookupBarcode);
+  on('startScanBtn', 'click', startScan);
+  on('stopScanBtn', 'click', stopScan);
+  on('clearMealsBtn', 'click', clearMealsToday);
+  on('foodPhoto', 'change', previewFoodPhoto);
+  on('addWaterBtn', 'click', addWaterCup);
+  on('removeWaterBtn', 'click', removeWaterCup);
+  on('resetWaterBtn', 'click', resetWater);
+  on('workoutFilter', 'change', renderWorkouts);
+  on('workoutSearch', 'input', renderWorkouts);
+  if(el('workoutLevelFilter')) on('workoutLevelFilter', 'change', function(){ settings.workoutLevelDefault = val('workoutLevelFilter'); saveStorage(); renderWorkouts(); });
+  if(el('editWorkoutSelect')) on('editWorkoutSelect', 'change', function(){ loadWorkoutEditor(val('editWorkoutSelect')); });
+  if(el('saveWorkoutEditBtn')) on('saveWorkoutEditBtn', 'click', saveWorkoutEdit);
+  if(el('newWorkoutBtn')) on('newWorkoutBtn', 'click', newWorkout);
+  on('exportBtn', 'click', exportData);
+  on('importBtn', 'click', function(){ el('importFile').click(); });
+  on('importFile', 'change', function(e){ importDataFile(e.target.files[0]); });
+  on('downloadReminderBtn', 'click', downloadReminderICS);
+  on('enableNotifyBtn', 'click', enableNotifications);
+  on('resetAllBtn', 'click', resetData);
+  on('saveSettingsBtn', 'click', saveSettings);
+  if(el('saveMeasureBtn')) on('saveMeasureBtn', 'click', saveMeasurement);
+  if(el('measureDate')) on('measureDate', 'change', function(){ loadMeasureDate(val('measureDate')); });
+}
+
+function updateAll(){
+  loadSettings(); updateMetrics(); renderHistory(); renderCharts(); renderMeals(); renderWater(); updateSummary(); renderWorkouts(); renderTodayPlan(); renderFavoriteFoods(); renderMealTemplates(); renderMeasurements(); renderWorkoutEditorOptions(); if(el('editWorkoutSelect') && !val('editWorkoutSelect')) loadWorkoutEditor(workouts[0] && workouts[0].title);
+}
+
+function start(){
+  initSelects();
+  bindEvents();
+  renderFoodSearch();
+  loadDate(today());
+  loadMeasureDate(today());
+  updateAll();
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', start);
+} else {
+  start();
+}
+
+})();
+</script>
+</body>
+</html>
